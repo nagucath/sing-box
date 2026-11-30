@@ -2,7 +2,7 @@ name: H3C OpenConnect
 
 on:
   push:
-    branches: [openconnect/feat/h3c-current, refactor/openconnect-infra]
+    branches: [openconnect/feat/h3c-current, refactor/openconnect-infra, openconnect/build/latest-infra]
   pull_request:
     paths:
       - 'patches/sing-openconnect/**'
@@ -71,7 +71,7 @@ jobs:
           git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source"
           python3 tools/vendor/verify.py
-          version="1.15.0-dev.20261119-nagucath.1"
+          version="1.15.0-dev.20261130-nagucath.1"
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=vendor -trimpath -buildvcs=false \
             -tags "$PRODUCT_TAGS" -ldflags "-X github.com/sagernet/sing-box/constant.Version=$version" \
             -o "$RUNNER_TEMP/package/sing-box" ./cmd/sing-box
@@ -80,9 +80,3 @@ jobs:
           cp deps/vendor-lock.json "$RUNNER_TEMP/package/VENDOR_LOCK.json"
           cd "$RUNNER_TEMP/package"
           sha256sum sing-box SOURCE_COMMIT VENDOR_LOCK.json > SHA256SUMS
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sing-box-h3c-linux-amd64-${{ github.sha }}
-          path: ${{ runner.temp }}/package/
-          if-no-files-found: error
-          retention-days: 14

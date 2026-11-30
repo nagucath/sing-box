@@ -1,5 +1,5 @@
 diff --git a/go.sum b/go.sum
-index 7ab92c3dea11ace230ad097a59cc5c3c53bd319f..3fb5583ca74e7e1e79f5ce54bdd8d38d800e18b3 100644
+index 7ab92c3dea11ace230ad097a59cc5c3c53bd319f..a4980c021b2c317c10e90ef306cfe1d18dfe5697 100644
 --- a/go.sum
 +++ b/go.sum
 @@ -1,39 +1,61 @@
@@ -56,8 +56,8 @@ index 7ab92c3dea11ace230ad097a59cc5c3c53bd319f..3fb5583ca74e7e1e79f5ce54bdd8d38d
 +github.com/smallstep/pkcs7 v0.2.1/go.mod h1:RcXHsMfL+BzH8tRhmrF1NkkpebKpq3JEM66cOFxanf0=
 +github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 +github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-+github.com/wignerStan/infra/go v0.0.0-20261130022931-7d60bda4956b h1:Vuif7AGu974j58B50IlGVsA7rVmdLk5hZr9dlAFLL/g=
-+github.com/wignerStan/infra/go v0.0.0-20261130022931-7d60bda4956b/go.mod h1:XyWfAwG3Wbmh2h2nrpkLP4bc4aVcGB+B0YH7qh14vVo=
++github.com/wignerStan/infra/go v0.0.0-20261130023955-b28f428c30ed h1:U6twLI9YID3sVyTKQ2fdb551fgTaCemNwh0aoNoubjM=
++github.com/wignerStan/infra/go v0.0.0-20261130023955-b28f428c30ed/go.mod h1:dLLu0D5e3VhmVTw09N3vBa+F90dTzmd/tToyliV7jmA=
 +github.com/xyproto/randomstring v1.2.0 h1:y7PXAEBM3XlwJjPG2JQg4voxBYZ4+hPgRdGKCfU8wik=
 +github.com/xyproto/randomstring v1.2.0/go.mod h1:rgmS5DeNXLivK7YprL0pY+lTuhNQW3iGxZ18UQApw/E=
  github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 h1:ilQV1hzziu+LLM3zUTJ0trRztfwgjqKnBWNtSRkbmwM=

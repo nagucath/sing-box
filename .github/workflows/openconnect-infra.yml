@@ -1,7 +1,5 @@
 name: OpenConnect infra generation
 on:
-  push:
-    branches: [openconnect/build/latest-infra]
   workflow_dispatch:
 permissions:
   contents: read
