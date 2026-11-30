@@ -5,6 +5,7 @@ import difflib
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 
@@ -17,6 +18,14 @@ def main() -> None:
     package = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(package)
     source = package.prepare()
+    provider = os.environ.get('OPENCONNECT_INFRA_VERSION', '')
+    if provider:
+        if not __import__('re').fullmatch(r'v0\.0\.0-\d{14}-[0-9a-f]{12}', provider):
+            raise ValueError('OpenConnect provider must be an exact Go pseudo-version')
+        subprocess.run(['go','mod','edit','-droprequire=github.com/wignerStan/infra/go/network/openconnect',
+                        '-require=github.com/wignerStan/infra/go@'+provider],cwd=package.OUTPUT,check=True)
+        subprocess.run(['go','mod','edit','-droprequire=github.com/wignerStan/infra/go/network/openconnect',
+                        '-require=github.com/wignerStan/infra/go@'+provider],cwd=ROOT,check=True)
     info = json.loads(package.run("go", "mod", "download", "-json", source["module"] + "@" + source["version"]))
     pristine = Path(info["Dir"])
     work = package.OUTPUT

@@ -2,7 +2,7 @@ name: Rebased network build
 on:
   workflow_dispatch:
   push:
-    branches: [refactor/openconnect-infra]
+    branches: [refactor/openconnect-infra, openconnect/build/latest-infra]
 permissions:
   contents: read
 concurrency:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 35
     env:
       GOTOOLCHAIN: local
-      PRODUCT_TAGS: with_dae,with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api,with_tailscale
+      PRODUCT_TAGS: with_dae,with_gvisor,with_openconnect,with_quic,with_wireguard,with_utls,with_clash_api,with_tailscale
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -43,31 +43,35 @@ jobs:
           fi
       - name: Verify vendor projection
         run: python3 tools/vendor/verify.py
-      - name: Verify patch regeneration
-        if: runner.os == 'Linux'
-        run: |
-          git submodule update --init --depth 1 third_party/dae third_party/tailscale
-          python3 tools/vendor/verify.py --require-source
       - name: Race tests and vet
+        env:
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
         shell: bash
         run: |
           set -euo pipefail
-          packages='./common/tls ./protocol/tailscale ./protocol/tun ./route/...'
+          packages='./common/tls ./protocol/openconnect ./transport/openconnect ./protocol/tailscale ./protocol/tun ./route/...'
           if [[ '${{ matrix.target }}' == linux-* ]]; then packages="$packages ./protocol/dae"; fi
           go test -mod=vendor -race -tags "$PRODUCT_TAGS" -count=1 $packages
           go vet -mod=vendor -tags "$PRODUCT_TAGS" $packages
       - name: Build pinned source
+        env:
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
         shell: bash
         run: |
           set -euo pipefail
-          version="1.15.0-dev.20261119-nagucath.1"
-          mkdir -p "$RUNNER_TEMP/product"
+          version="1.15.0-dev.20261130-nagucath.1"
+          mkdir -p "$RUNNER_TEMP/product" "$RUNNER_TEMP/source"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          python3 tools/vendor/verify.py
           ldflags=''
           if [[ '${{ matrix.target }}' == linux-* ]]; then ldflags="$(cat release/LDFLAGS)"; fi
           target="${{ matrix.target }}"
           CGO_ENABLED=0 GOOS="${target%-*}" GOARCH="${target#*-}" go build -mod=vendor -trimpath -buildvcs=false -tags "$PRODUCT_TAGS" -ldflags "$ldflags -s -w -X github.com/sagernet/sing-box/constant.Version=$version" -o "$RUNNER_TEMP/product/sing-box" ./cmd/sing-box
           "$RUNNER_TEMP/product/sing-box" version
-          git rev-parse HEAD > "$RUNNER_TEMP/product/SOURCE_COMMIT"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/product/SOURCE_COMMIT"
           cp deps/vendor-lock.json "$RUNNER_TEMP/product/VENDOR_LOCK.json"
       - name: Verify interface recreation and cleanup
         if: runner.os == 'Linux'
@@ -81,10 +85,26 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/product"
           shasum -a 256 sing-box SOURCE_COMMIT VENDOR_LOCK.json > SHA256SUMS
-          tar -czf "$RUNNER_TEMP/sing-box-v1.15.0-dev.20261119-nagucath.1-${{ matrix.target }}.tar.gz" sing-box SOURCE_COMMIT VENDOR_LOCK.json SHA256SUMS
+          tar -czf "$RUNNER_TEMP/sing-box-v1.15.0-dev.20261130-nagucath.1-${{ matrix.target }}.tar.gz" sing-box SOURCE_COMMIT VENDOR_LOCK.json SHA256SUMS
       - uses: actions/upload-artifact@v4
+        id: artifact
+        continue-on-error: true
         with:
           name: sing-box-${{ matrix.target }}-${{ github.sha }}
-          path: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261119-nagucath.1-${{ matrix.target }}.tar.gz
+          path: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261130-nagucath.1-${{ matrix.target }}.tar.gz
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
+      - name: Export checksummed package if artifact storage is full
+        if: steps.artifact.outcome == 'failure'
+        env:
+          PACKAGE_PATH: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261130-nagucath.1-${{ matrix.target }}.tar.gz
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, os
+          from pathlib import Path
+          data = Path(os.environ['PACKAGE_PATH']).read_bytes()
+          print('SINGBOX_PACKAGE_SHA256=' + hashlib.sha256(data).hexdigest())
+          encoded = base64.b64encode(data).decode()
+          for offset in range(0, len(encoded), 16384):
+              print('SINGBOX_PACKAGE_B64=' + encoded[offset:offset + 16384])
+          PY

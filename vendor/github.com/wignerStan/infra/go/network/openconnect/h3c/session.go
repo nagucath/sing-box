@@ -1,4 +1,4 @@
-package openconnect
+package h3c
 
 import (
 	"bufio"
@@ -16,20 +16,21 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
-type h3cSession struct {
+type Session struct {
 	readDoneOnce  sync.Once
 	starting      bool
 	client        *Client
-	state         *h3cObtainedSession
+	onPacket      func(context.Context, []byte)
+	onReady       func()
+	state         *Authentication
 	ctx           context.Context
 	cancel        context.CancelFunc
 	mu, write     sync.Mutex
 	conn          net.Conn
-	configuration TunnelConfiguration
+	configuration Configuration
 	ready         atomic.Bool
 	closed        bool
 	done          chan error
@@ -37,20 +38,29 @@ type h3cSession struct {
 	stopOnce      sync.Once
 }
 
-func (f *h3cFrontend) ConnectTunnel(ctx context.Context, obtained obtainedSession) (clientSession, error) {
-	state, ok := obtained.(*h3cObtainedSession)
-	if !ok || state == nil || state.frontend != f {
-		return nil, E.Extend(ErrProtocolNotSupported, "invalid H3C obtained session")
+// NewSession binds authenticated state to packet and ready callbacks.
+// Packet ownership passes to onPacket, which must honor its context.
+// onReady must return; Close waits for admitted setup and callbacks.
+func (f *Client) NewSession(ctx context.Context, state *Authentication, onPacket func(context.Context, []byte), onReady func()) (*Session, error) {
+	if state == nil || state.frontend != f || onPacket == nil {
+		return nil, E.Extend(ErrProtocolNotSupported, "invalid H3C session binding")
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	return &h3cSession{client: f.client, state: state, ctx: ctx, cancel: cancel, done: make(chan error, 1), readDone: make(chan struct{})}, nil
+	return &Session{client: f, state: state, ctx: ctx, cancel: cancel, onPacket: onPacket, onReady: onReady, done: make(chan error, 1), readDone: make(chan struct{})}, nil
 }
-func (s *h3cSession) Start() error {
+func (s *Session) Start() error {
 	s.mu.Lock()
 	if s.closed {
+		starting := s.starting
 		s.mu.Unlock()
-		s.endRead()
-		return ErrClientClosed
+		if !starting {
+			s.endRead()
+		}
+		return ErrClosed
+	}
+	if s.starting {
+		s.mu.Unlock()
+		return ErrAlreadyStarted
 	}
 	s.starting = true
 	s.mu.Unlock()
@@ -70,7 +80,7 @@ func (s *h3cSession) Start() error {
 		s.mu.Unlock()
 		conn.Close()
 		s.endRead()
-		return ErrClientClosed
+		return ErrClosed
 	}
 	s.conn = conn
 	s.mu.Unlock()
@@ -88,7 +98,7 @@ func (s *h3cSession) Start() error {
 	r.URL.RawQuery = ""
 	agent := s.client.options.UserAgent
 	if agent == "" {
-		agent = h3cUserAgent
+		agent = UserAgent
 	}
 	r.Header.Set("User-Agent", agent)
 	for _, cookie := range s.state.jar.Cookies(s.client.serverURL) {
@@ -121,12 +131,14 @@ func (s *h3cSession) Start() error {
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
-		return fail(ErrClientClosed)
+		return fail(ErrClosed)
 	}
 	s.configuration = configuration
 	s.ready.Store(true)
 	s.mu.Unlock()
-	s.client.setActiveTransport(s, TransportTLS)
+	if s.onReady != nil {
+		s.onReady()
+	}
 	go s.receive(reader)
 	go func() {
 		select {
@@ -156,22 +168,22 @@ func readH3CUpgrade(reader *bufio.Reader) (*http.Response, error) {
 	}
 	return http.ReadResponse(bufio.NewReader(bytes.NewReader(data)), nil)
 }
-func parseH3CConfiguration(headers http.Header, mtu uint32) (TunnelConfiguration, error) {
+func parseH3CConfiguration(headers http.Header, mtu uint32) (Configuration, error) {
 	ip, err := netip.ParseAddr(headers.Get("IPADDRESS"))
 	if err != nil || !ip.Is4() || ip.IsUnspecified() {
-		return TunnelConfiguration{}, E.Extend(errTunnelConfiguration, "H3C assigned IPv4 is invalid")
+		return Configuration{}, E.Extend(ErrConfiguration, "H3C assigned IPv4 is invalid")
 	}
 	bits, err := strconv.Atoi(headers.Get("SUBNETMASK"))
 	if err != nil || bits < 0 || bits > 32 {
-		return TunnelConfiguration{}, E.Extend(errTunnelConfiguration, "H3C subnet mask is invalid")
+		return Configuration{}, E.Extend(ErrConfiguration, "H3C subnet mask is invalid")
 	}
 	if mtu == 0 {
 		mtu = 1400
 	}
 	if mtu > 65535 {
-		return TunnelConfiguration{}, E.Extend(errTunnelConfiguration, "H3C MTU exceeds frame limit")
+		return Configuration{}, E.Extend(ErrConfiguration, "H3C MTU exceeds frame limit")
 	}
-	configuration := TunnelConfiguration{MTU: mtu, Addresses: []netip.Prefix{netip.PrefixFrom(ip, bits)}, defaultIPv4RouteSuppressed: true, defaultIPv6RouteSuppressed: true}
+	configuration := Configuration{MTU: mtu, Addresses: []netip.Prefix{netip.PrefixFrom(ip, bits)}}
 	for _, raw := range strings.Split(headers.Get("ROUTES"), ";") {
 		raw = strings.TrimSpace(raw)
 		if raw == "" {
@@ -179,13 +191,13 @@ func parseH3CConfiguration(headers http.Header, mtu uint32) (TunnelConfiguration
 		}
 		prefix, e := netip.ParsePrefix(raw)
 		if e != nil || !prefix.Addr().Is4() {
-			return TunnelConfiguration{}, E.Extend(errTunnelConfiguration, "invalid H3C IPv4 route")
+			return Configuration{}, E.Extend(ErrConfiguration, "invalid H3C IPv4 route")
 		}
-		configuration.Routes = append(configuration.Routes, TunnelRoute{Prefix: prefix.Masked()})
+		configuration.Routes = append(configuration.Routes, prefix.Masked())
 	}
 	return configuration, nil
 }
-func (s *h3cSession) receive(reader io.Reader) {
+func (s *Session) receive(reader io.Reader) {
 	defer s.endRead()
 	for {
 		var header [4]byte
@@ -210,21 +222,19 @@ func (s *h3cSession) receive(reader io.Reader) {
 			s.Fail(E.Extend(ErrProtocolNotSupported, "invalid H3C IPv4 packet"))
 			return
 		}
-		s.client.pushIncomingDataPacketContext(s.ctx, buf.As(payload))
+		s.onPacket(s.ctx, payload)
 	}
 }
-func (s *h3cSession) WriteDataPackets(packets [][]byte) error {
-	return s.WriteDataPacketBuffers(newPacketBuffersFrom(packets))
-}
-func (s *h3cSession) WriteDataPacketBuffers(packets []*buf.Buffer) error {
-	defer buf.ReleaseMulti(packets)
+
+// WritePackets writes IPv4 packets without retaining or modifying caller bytes.
+func (s *Session) WritePackets(packets [][]byte) error {
 	s.write.Lock()
 	defer s.write.Unlock()
 	if !s.ready.Load() {
 		return ErrDataChannelNotReady
 	}
 	for _, packet := range packets {
-		payload := packet.Bytes()
+		payload := packet
 		if len(payload) < 20 || len(payload) > int(s.configuration.MTU) || payload[0]>>4 != 4 || int(binary.BigEndian.Uint16(payload[2:4])) != len(payload) {
 			return E.Extend(ErrProtocolNotSupported, "invalid outbound H3C IPv4 packet")
 		}
@@ -246,7 +256,7 @@ func (s *h3cSession) WriteDataPacketBuffers(packets []*buf.Buffer) error {
 	}
 	return nil
 }
-func (s *h3cSession) Fail(err error) {
+func (s *Session) Fail(err error) {
 	s.stopOnce.Do(func() {
 		s.ready.Store(false)
 		s.cancel()
@@ -260,23 +270,26 @@ func (s *h3cSession) Fail(err error) {
 		s.done <- err
 	})
 }
-func (s *h3cSession) endRead() { s.readDoneOnce.Do(func() { close(s.readDone) }) }
-func (s *h3cSession) Close() error {
+func (s *Session) endRead() { s.readDoneOnce.Do(func() { close(s.readDone) }) }
+func (s *Session) Close() error {
 	s.mu.Lock()
+	s.closed = true
 	starting := s.starting
 	s.mu.Unlock()
 	if !starting {
 		s.endRead()
 	}
-	s.Fail(ErrClientClosed)
+	s.Fail(ErrClosed)
 	<-s.readDone
-	s.client.stopActiveTransport(s)
 	return nil
 }
-func (s *h3cSession) Done() <-chan error { return s.done }
-func (s *h3cSession) Ready() bool        { return s.ready.Load() }
-func (s *h3cSession) TunnelConfiguration() TunnelConfiguration {
+func (s *Session) Done() <-chan error { return s.done }
+func (s *Session) Ready() bool        { return s.ready.Load() }
+func (s *Session) Configuration() Configuration {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return cloneTunnelConfiguration(s.configuration)
+	configuration := s.configuration
+	configuration.Addresses = append([]netip.Prefix(nil), configuration.Addresses...)
+	configuration.Routes = append([]netip.Prefix(nil), configuration.Routes...)
+	return configuration
 }

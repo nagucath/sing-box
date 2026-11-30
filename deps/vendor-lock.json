@@ -103,44 +103,38 @@
       "patches": [
         {
           "order": 1,
-          "path": "dependencies/chore/browser-transport/go.mod.patch",
-          "sha256": "62998493b9707a249a4b886a1b229d401746518891a5735d691f1590948473ae",
+          "path": "dependencies/chore/infra-library/go.mod.patch",
+          "sha256": "350f07ad326cd070d85a8d5d5c9ff30d5a1770a049d507839f8cdbedfaa35b0c",
           "target": "go.mod"
         },
         {
           "order": 2,
           "path": "dependencies/chore/browser-transport/go.sum.patch",
-          "sha256": "bfdd9fc12c2b1b4d5f7e524e1b4a36e5087ccfaa6b785253b8dbadadd2a8a823",
+          "sha256": "0ec698080f487d6d5739f7a01c5dc161848bdf8694c1d84389a61cd1a8c86380",
           "target": "go.sum"
         },
         {
           "order": 3,
-          "path": "h3c/feat/password-authentication/h3c_auth.go.patch",
-          "sha256": "a008f56c8a1e93fd13b814cf7e4a8855e450aaad70b94ef9be026d937dd737ef",
+          "path": "h3c/hook/infra-client/h3c_auth.go.patch",
+          "sha256": "b300c87bd08b07f51f97c01821b51ee86b6f24e88b43d183010e05752bb1d17e",
           "target": "h3c_auth.go"
         },
         {
           "order": 4,
-          "path": "h3c/feat/packet-session/h3c_session.go.patch",
-          "sha256": "d07ccee82fec060cf9fa043526f18913e0e0905d836f547392b26b132478a310",
-          "target": "h3c_session.go"
-        },
-        {
-          "order": 5,
           "path": "h3c/test/native-tls-session/h3c_test.go.patch",
-          "sha256": "d1fd29f3f2d1402ae613cbcd5b1ea59ccca72321c3cc7fe4dd7735bed87ef58e",
+          "sha256": "606970e3b32808cbd851437056355ad0d4e6ac21097d0b932645d3a6235fe075",
           "target": "h3c_test.go"
         }
       ],
       "path": ".vendor-work/sing-openconnect",
-      "result_sha256": "4fd1378f9f4e527e66cf3a8d4b829875ef99239e560312a345aa1b236f63737c",
+      "result_sha256": "a43b9853b73944f9126e5de4b71f41cfab2652bbbf57bbd56f39532f8405fac0",
       "sum": "h1:gAt6mkxVJW9pgE9kNk/IvJRCLccDWQ1rTuZPSxnex4s=",
       "upstream_commit": "31db24231febde30a249e95034d6a3ddf9520b78",
       "version": "v0.1.1-0.20261119021124-31db24231feb"
     }
   ],
   "projection": {
-    "entries": 9560,
+    "entries": 9578,
     "excluded_repository_metadata": [
       {
         "kind": "file",
@@ -213,6 +207,12 @@
         "path": "github.com/cilium/ebpf/.gitignore",
         "sha256": "67e5d2e0718eacce86621b47122f068f06c72741404335cb1c3ce83e54c31e7f",
         "size": 206
+      },
+      {
+        "kind": "file",
+        "path": "github.com/coder/websocket/.gitignore",
+        "sha256": "ed6cfbce214958ad4dfe1f387ebb95caa900597410363397763d5179b1736e6c",
+        "size": 8
       },
       {
         "kind": "file",
@@ -756,9 +756,9 @@
       }
     ],
     "format": "go-mod-vendor",
-    "modules_txt_sha256": "ce58c4973baae549536cf08318e4105e7b5d2808608f2366b8e95d10b8d4e46a",
+    "modules_txt_sha256": "34b59c38e9810298ba7e27ef350fc5dad26b87bef8b08f68864f0564aa873e6e",
     "path": "vendor",
-    "tree_sha256": "0a10d7e6f7ce1846b9fe76d5471bcdb22bd388b7d3a2878535410d34c0b45dd5"
+    "tree_sha256": "483bf00b95d3dc4c459dfa25a378a97f7199845ab98cb507b7564259603dafb4"
   },
   "schema_version": "sing-box-vendor-lock/v2"
 }

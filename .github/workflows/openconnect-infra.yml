@@ -1,0 +1,140 @@
+name: OpenConnect infra generation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: openconnect-infra-generation-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  INFRA_REVISION: b28f428c30ed18eee07dd4bbd500c54b898e339c
+  INFRA_BASE: be3f7bae9efc488e8e6801e882b70a6038d1d359
+jobs:
+  provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          repository: wignerStan/infra
+          ref: ${{ env.INFRA_REVISION }}
+          token: ${{ secrets.INFRA_MODULE_TOKEN }}
+          path: provider
+          persist-credentials: false
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          repository: wignerStan/infra
+          ref: ${{ env.INFRA_BASE }}
+          token: ${{ secrets.INFRA_MODULE_TOKEN }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Provider build, native TLS tests and vet
+        working-directory: provider/go
+        env:
+          GOWORK: 'off'
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          test ! -f network/openconnect/go.mod
+          gofmt -w network/openconnect/h3c/*.go
+          go build -mod=mod ./network/openconnect/...
+          go test -mod=mod -race -count=1 ./network/openconnect/...
+          go vet -mod=mod ./network/openconnect/...
+      - name: Whole-module checks against the exact integration base
+        env:
+          GOWORK: 'off'
+          GOTOOLCHAIN: local
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          results={}
+          for operation in ('build','test'):
+              pair={}
+              for name in ('baseline','provider'):
+                  r=subprocess.run(['go',operation,'-mod=mod','-p=2','./...'],cwd=Path(name)/'go',text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                  (Path(os.environ['RUNNER_TEMP'])/f'{name}-{operation}.log').write_text(r.stdout)
+                  errors=sorted(set(line for line in r.stdout.splitlines() if re.search(r'\.go:\d+|fatal error:|pkg-config|no required module|cannot find|undefined:',line)))
+                  pair[name]={'exit':r.returncode,'diagnostics':errors}
+                  print(name,operation,'exit',r.returncode)
+                  for line in errors: print(line)
+              if pair['provider']['exit'] and pair['provider'] != pair['baseline']: raise SystemExit(f'new whole-module {operation} failures')
+              results[operation]=pair
+          p=Path('provider/go/network/openconnect/BASELINE.json')
+          p.write_text(json.dumps({'base':os.environ['INFRA_BASE'],'checks':results},indent=2)+'\n')
+          PY
+      - name: Repository guards against the integration base
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          for script,args in (('scripts/check_dag_layout.py',['.','--strict-cache','--check-helper-layers']),('scripts/check_process_boundaries.py',['.'])):
+              pair=[]
+              for folder in ('baseline','provider'):
+                  r=subprocess.run(['python3',script,*args],cwd=folder,text=True,capture_output=True)
+                  pair.append((r.returncode,sorted(r.stdout.splitlines()),sorted(r.stderr.splitlines())))
+              print(script,pair[1])
+              if pair[1][0] and pair[1]!=pair[0]: raise SystemExit('new repository guard findings')
+          PY
+      - name: Export provider source corrections
+        if: always()
+        working-directory: provider
+        run: |
+          git add --intent-to-add --force go/network/openconnect
+          python3 - <<'PY'
+          import base64,gzip,hashlib,subprocess
+          data=subprocess.check_output(['git','diff','HEAD','--binary','--','go/go.mod','go/go.sum','go/network/openconnect'])
+          print('INFRA_OPENCONNECT_SHA256='+hashlib.sha256(data).hexdigest())
+          value=base64.b64encode(gzip.compress(data)).decode()
+          for i in range(0,len(value),160): print('INFRA_OPENCONNECT_B64='+value[i:i+160])
+          PY
+  generate:
+    needs: provider
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GOWORK: 'off'
+      GOPRIVATE: github.com/wignerStan/infra
+      GOTOOLCHAIN: local
+      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130023955-b28f428c30ed
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Private module read authentication
+        env:
+          INFRA_READ_TOKEN: ${{ secrets.INFRA_MODULE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64,os
+          header='AUTHORIZATION: basic '+base64.b64encode(('x-access-token:'+os.environ['INFRA_READ_TOKEN']).encode()).decode()
+          print('::add-mask::'+header)
+          with open(os.environ['GITHUB_ENV'],'a') as output:
+              output.write('GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=http.https://github.com/.extraheader\nGIT_CONFIG_VALUE_0='+header+'\n')
+          PY
+      - name: Regenerate existing adapter patches and vendor
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 third_party/dae third_party/tailscale
+          python3 tools/vendor/refresh_openconnect.py
+          python3 tools/vendor/materialize.py --keep-work
+          python3 tools/vendor/verify.py
+          python3 patches/sing-openconnect/run.py test
+      - name: Export generated product source
+        if: always()
+        run: |
+          git add --intent-to-add --force vendor
+          python3 - <<'PY'
+          import base64,gzip,hashlib,subprocess
+          data=subprocess.check_output(['git','diff','HEAD','--binary','--','go.mod','go.sum','deps/vendor-lock.json','vendor','patches/sing-openconnect'])
+          print('OPENCONNECT_PRODUCT_SHA256='+hashlib.sha256(data).hexdigest())
+          value=base64.b64encode(gzip.compress(data)).decode()
+          for i in range(0,len(value),160): print('OPENCONNECT_PRODUCT_B64='+value[i:i+160])
+          PY
