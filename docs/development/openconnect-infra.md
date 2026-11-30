@@ -3,8 +3,8 @@
 The H3C protocol belongs to
 `github.com/wignerStan/infra/go/network/openconnect/h3c`.
 Sing-box consumes infra's root Go module `github.com/wignerStan/infra/go` at
-`v0.0.0-20261130023955-b28f428c30ed`, from infra commit
-`b28f428c30ed18eee07dd4bbd500c54b898e339c`. The provider is based on accepted
+`v0.0.0-20261130081520-76edc3508a61`, from infra commit
+`76edc3508a61e43e4640af6ef9233b9d65cf1b65`. The provider is based on accepted
 `develop` commit `be3f7bae9efc488e8e6801e882b70a6038d1d359`; it does not add a
 nested OpenConnect module or merge the obsolete extraction branch.
 The module and its checksums are normal Go dependency authority.
@@ -15,6 +15,10 @@ parsing, packet-session lifecycle, and logout. Callers supply their dialer and T
 trust policy. Sing-box retains routing, user interaction, credentials, services,
 and an upstream adapter for cookies, packet buffers, lifecycle, and errors.
 Other OpenConnect flavors remain in the pinned upstream client.
+Expired cookies rejected with HTTP401,403 or H3C536 trigger the existing
+supervisor's password reauthentication path. A rejected password remains
+terminal. Native TLS fixtures require a new cookie and packet exchange after
+expiry; live verification uses the gateway's actual536 response.
 
 `patches/sing-openconnect/apply_order.txt` owns the complete adapter patch order.
 Each semantic patch modifies one exact target. The package runner checks hashes,

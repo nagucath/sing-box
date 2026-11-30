@@ -156,7 +156,8 @@ OpenConnect 协议 flavor，可选值为 `anyconnect`、`gp`、`fortinet`、`f5`
 TUN。默认 User-Agent 为 `SSLVPN-Client/7.0`。CA 和证书 pin 校验同时覆盖
 登录与数据通道；此 flavor 暂不支持客户端证书、token 或自定义 TLS 版本范围。
 
-当网关以 HTTP 401 或 403 拒绝过期会话时，客户端会丢弃 cookie，使用配置的
+当网关以 HTTP 401、403 或 H3C 的 536（Invalid user ID）拒绝过期会话时，
+客户端会丢弃 cookie，使用配置的
 `username` 和 `password` 重新登录并建立隧道。密码被拒绝时会停止认证，避免
 无限重试。无需单独配置刷新 token 或续期选项。
 
