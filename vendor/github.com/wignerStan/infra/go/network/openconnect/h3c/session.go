@@ -115,7 +115,9 @@ func (s *Session) Start() error {
 	if err != nil {
 		return fail(err)
 	}
-	if response.StatusCode == 401 || response.StatusCode == 403 {
+	// H3C gateways also use 536 (Invalid user ID) when their session cookie
+	// has expired. This is an authentication rejection, not a framing error.
+	if response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden || response.StatusCode == 536 {
 		return fail(markTerminal(ErrAuthenticationFailed))
 	}
 	if response.StatusCode != 200 || response.ContentLength > 0 || len(response.TransferEncoding) > 0 {

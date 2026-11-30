@@ -22,13 +22,13 @@
         {
           "order": 1,
           "path": "dependencies/chore/infra-library/go.mod.patch",
-          "sha256": "350f07ad326cd070d85a8d5d5c9ff30d5a1770a049d507839f8cdbedfaa35b0c",
+          "sha256": "9c934d7b5a6173625e5b6b98694002e03dd44e9c10c657f1a42239734b104a72",
           "target": "go.mod"
         },
         {
           "order": 2,
           "path": "dependencies/chore/browser-transport/go.sum.patch",
-          "sha256": "0ec698080f487d6d5739f7a01c5dc161848bdf8694c1d84389a61cd1a8c86380",
+          "sha256": "b6a9305041c2cce028d26bfb26b7e344a48efc7441906943aa48e84ba29e1c71",
           "target": "go.sum"
         },
         {
@@ -40,12 +40,12 @@
         {
           "order": 4,
           "path": "h3c/test/native-tls-session/h3c_test.go.patch",
-          "sha256": "f6da32d82b26bd98080d1aa719c37940d1137bdc8d70e3a7de78941672d0b67c",
+          "sha256": "374c320a25c2bfc5604b680ad056afa37ec482f878ab49942523952609c6ef2c",
           "target": "h3c_test.go"
         }
       ],
       "path": ".vendor-work/sing-openconnect",
-      "result_sha256": "9fa83d092d32a17d575920ccc4bc24ddaf7e22d705037c3afcec42c896278c8a",
+      "result_sha256": "08b27f85ed6c3e4fd35ecae880ea12c783322880691a3eaa7df872d1fb61b357",
       "sum": "h1:gAt6mkxVJW9pgE9kNk/IvJRCLccDWQ1rTuZPSxnex4s=",
       "upstream_commit": "31db24231febde30a249e95034d6a3ddf9520b78",
       "version": "v0.1.1-0.20261119021124-31db24231feb"
@@ -674,9 +674,9 @@
       }
     ],
     "format": "go-mod-vendor",
-    "modules_txt_sha256": "34b59c38e9810298ba7e27ef350fc5dad26b87bef8b08f68864f0564aa873e6e",
+    "modules_txt_sha256": "98053d34054158a51b286dc194905b916bf649c2988a2a883b7470bad1114c88",
     "path": "vendor",
-    "tree_sha256": "221be70976812e1c5e806376f85975de529d94bfe6fb9ad4f8d1075017ea43be"
+    "tree_sha256": "ecc3fa64a732877ff5b6e7d4ef158686c6869d375601427ced64f3a5cc223a6e"
   },
   "schema_version": "sing-box-vendor-manifest/v2"
 }

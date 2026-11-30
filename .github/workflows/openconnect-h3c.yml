@@ -2,7 +2,7 @@ name: H3C OpenConnect
 
 on:
   push:
-    branches: [refactor/openconnect-infra, openconnect/fix/password-session-renewal]
+    branches: [refactor/openconnect-infra, openconnect/fix/gateway-session-expiry]
   pull_request:
     paths:
       - 'patches/sing-openconnect/**'
@@ -71,7 +71,7 @@ jobs:
           git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source"
           python3 tools/vendor/verify.py
-          version="1.15.0-dev.20261130-nagucath.2"
+          version="1.15.0-dev.20261130-nagucath.3"
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=vendor -trimpath -buildvcs=false \
             -tags "$PRODUCT_TAGS" -ldflags "-X github.com/sagernet/sing-box/constant.Version=$version" \
             -o "$RUNNER_TEMP/package/sing-box" ./cmd/sing-box

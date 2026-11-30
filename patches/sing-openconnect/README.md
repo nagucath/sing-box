@@ -20,8 +20,9 @@ H3C OpenConnect then verifies the tracked source and builds a binary from
 private credentials belong in this package.
 
 Native TLS fixtures here exercise the public OpenConnect client through the
-infra adapter. They cover packet transport, HTTP401/403 session expiry followed
-by a new password login and packet exchange, stale-cookie fallback, and terminal
+infra adapter. They cover packet transport and expiry responses HTTP401/403
+and H3C HTTP536 Invalid user ID, followed by a new password login and packet
+exchange, stale-cookie fallback, and terminal
 password rejection both initially and during renewal. Protocol fixtures run in infra.
 The adapter maps NET_EXTEND cookie rejection to the supervisor's session-rejected
 path. The supervisor discards the old authenticated state and logs in with the
