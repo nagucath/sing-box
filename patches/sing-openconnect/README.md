@@ -12,13 +12,19 @@ Each patch owns one exact target. `run.py` verifies the reconstructed digest
 and refuses to replace unrecorded edits. The vendor generator projects the
 adapter and its exact infra module dependency into ordinary Go vendor files.
 
-GitHub Actions performs generation and validation. Infra’s OpenConnect library
-workflow formats the adapter, resolves modules, refreshes package hashes, and
+Sing-box GitHub Actions performs generation and validation. Its OpenConnect infra
+generation workflow formats the adapter, resolves modules, refreshes package hashes, and
 regenerates vendor. Download its generated patch for review and commit.
 H3C OpenConnect then verifies the tracked source and builds a binary from
 `git archive`, with module access disabled. No runtime gateway settings or
 private credentials belong in this package.
 
-The only remaining native TLS fixture here checks the upstream-to-infra adapter
-through the public OpenConnect client. Protocol fixtures run in infra.
+Native TLS fixtures here exercise the public OpenConnect client through the
+infra adapter. They cover packet transport, HTTP401/403 session expiry followed
+by a new password login and packet exchange, stale-cookie fallback, and terminal
+password rejection both initially and during renewal. Protocol fixtures run in infra.
+The adapter maps NET_EXTEND cookie rejection to the supervisor's session-rejected
+path. The supervisor discards the old authenticated state and logs in with the
+configured credentials, using its existing reconnect backoff. Password login
+rejection remains terminal so invalid credentials are not retried indefinitely.
 Enable `with_openconnect,with_gvisor,with_utls` and select `flavor: h3c`.

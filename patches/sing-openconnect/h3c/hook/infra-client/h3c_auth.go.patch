@@ -1,9 +1,9 @@
 diff --git a/h3c_auth.go b/h3c_auth.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..c9784a64936bc4c3307a4ba396d5de341db375c6
+index 0000000000000000000000000000000000000000..ce07a883019a7781b6219f655b543c2e3adc98b6
 --- /dev/null
 +++ b/h3c_auth.go
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,171 @@
 +package openconnect
 +
 +import (
@@ -123,7 +123,16 @@ index 0000000000000000000000000000000000000000..c9784a64936bc4c3307a4ba396d5de34
 +	go func() { session.done <- h3cError(<-native.Done()) }()
 +	return session, nil
 +}
-+func (s *h3cSession) Start() error       { return h3cError(s.Session.Start()) }
++func (s *h3cSession) Start() error {
++	err := s.Session.Start()
++	if errors.Is(err, h3c.ErrAuthenticationFailed) {
++		// NET_EXTEND rejected the existing cookie. Let the supervisor discard
++		// that session and authenticate again with the configured password.
++		// Password login failures still return terminal ErrAuthenticationFailed.
++		return errors.Join(ErrSessionRejected, err)
++	}
++	return h3cError(err)
++}
 +func (s *h3cSession) Done() <-chan error { return s.done }
 +func (s *h3cSession) Close() error {
 +	err := s.Session.Close()

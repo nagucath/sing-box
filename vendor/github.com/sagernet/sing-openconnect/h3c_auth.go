@@ -117,7 +117,16 @@ func (f *h3cFrontend) ConnectTunnel(ctx context.Context, obtained obtainedSessio
 	go func() { session.done <- h3cError(<-native.Done()) }()
 	return session, nil
 }
-func (s *h3cSession) Start() error       { return h3cError(s.Session.Start()) }
+func (s *h3cSession) Start() error {
+	err := s.Session.Start()
+	if errors.Is(err, h3c.ErrAuthenticationFailed) {
+		// NET_EXTEND rejected the existing cookie. Let the supervisor discard
+		// that session and authenticate again with the configured password.
+		// Password login failures still return terminal ErrAuthenticationFailed.
+		return errors.Join(ErrSessionRejected, err)
+	}
+	return h3cError(err)
+}
 func (s *h3cSession) Done() <-chan error { return s.done }
 func (s *h3cSession) Close() error {
 	err := s.Session.Close()

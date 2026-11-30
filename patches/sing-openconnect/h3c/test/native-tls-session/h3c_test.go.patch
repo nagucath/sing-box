@@ -1,17 +1,19 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..f2336e19511b5907da1480dce57a554fab3fa198
+index 0000000000000000000000000000000000000000..dffeb688df822173e4eac3b07b63cfe102d12da3
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,334 @@
 +package openconnect
 +
 +import (
++	"bytes"
 +	"context"
 +	"crypto/tls"
 +	"encoding/binary"
 +	"encoding/xml"
 +	"errors"
++	"fmt"
 +	"io"
 +	"net/http"
 +	"net/http/httptest"
@@ -133,5 +135,206 @@ index 0000000000000000000000000000000000000000..f2336e19511b5907da1480dce57a554f
 +	}
 +	if !errors.Is(err, ErrProtocolNotSupported) {
 +		t.Fatalf("configured identity accepted: %v", err)
++	}
++}
++
++type h3cRenewalGateway struct {
++	server                             *httptest.Server
++	expire                             chan struct{}
++	expired                            atomic.Bool
++	logins, logouts, rejected, tunnels atomic.Int32
++}
++
++func newH3CRenewalGateway(t *testing.T, ctx context.Context, rejectionStatus int, acceptedPasswords int32) *h3cRenewalGateway {
++	t.Helper()
++	g := &h3cRenewalGateway{expire: make(chan struct{})}
++	g.server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		switch r.URL.Path {
++		case "/client_getinfo.cgi":
++			io.WriteString(w, "<data><gatewayinfo><auth><supportPassword>true</supportPassword><supportvldimg>false</supportvldimg></auth></gatewayinfo></data>")
++		case "/_xml/login.cgi":
++			attempt := g.logins.Add(1)
++			if err := r.ParseForm(); err != nil {
++				t.Error(err)
++				w.WriteHeader(http.StatusBadRequest)
++				return
++			}
++			var credentials struct {
++				Username string `xml:"username"`
++				Password string `xml:"password"`
++			}
++			if err := xml.Unmarshal([]byte(r.Form.Get("request")), &credentials); err != nil || credentials.Username != "fixture" || credentials.Password != "configured<&>password" {
++				t.Error("renewal did not use the configured username/password")
++				w.WriteHeader(http.StatusBadRequest)
++				return
++			}
++			if attempt > acceptedPasswords {
++				io.WriteString(w, "<data><result>Failed</result></data>")
++				return
++			}
++			http.SetCookie(w, &http.Cookie{Name: "svpnginfo", Value: fmt.Sprintf("session-%d", attempt), Path: "/"})
++			io.WriteString(w, "<data><result>Success</result></data>")
++		case "/_xml/logout.cgi":
++			g.logouts.Add(1)
++			w.WriteHeader(http.StatusOK)
++		case "/":
++			cookie, err := r.Cookie("svpnginfo")
++			generation := g.logins.Load()
++			if r.Method != "NET_EXTEND" {
++				w.WriteHeader(http.StatusBadRequest)
++				return
++			}
++			if err != nil || generation == 0 || cookie.Value != fmt.Sprintf("session-%d", generation) || (generation == 1 && g.expired.Load()) {
++				g.rejected.Add(1)
++				w.WriteHeader(rejectionStatus)
++				return
++			}
++			conn, rw, err := w.(http.Hijacker).Hijack()
++			if err != nil {
++				t.Error(err)
++				return
++			}
++			defer conn.Close()
++			tunnel := g.tunnels.Add(1)
++			io.WriteString(rw, "HTTP/1.1 200 OK\r\nIPADDRESS: 10.0.0.2\r\nSUBNETMASK: 24\r\nROUTES: 172.29.9.0/24;\r\nContent-Length: 0\r\n\r\n")
++			if err = rw.Flush(); err != nil {
++				return
++			}
++			for {
++				var header [4]byte
++				if _, err = io.ReadFull(rw, header[:]); err != nil {
++					return
++				}
++				packet := make([]byte, binary.BigEndian.Uint16(header[2:]))
++				if _, err = io.ReadFull(rw, packet); err != nil {
++					return
++				}
++				rw.Write(header[:])
++				rw.Write(packet)
++				if err = rw.Flush(); err != nil {
++					return
++				}
++				if tunnel == 1 {
++					select {
++					case <-g.expire:
++						g.expired.Store(true)
++					case <-ctx.Done():
++					}
++					return
++				}
++			}
++		default:
++			w.WriteHeader(http.StatusNotFound)
++		}
++	}))
++	t.Cleanup(g.server.Close)
++	return g
++}
++
++func (g *h3cRenewalGateway) client(t *testing.T, ctx context.Context, cookie string) (*Client, <-chan struct{}) {
++	t.Helper()
++	ready := make(chan struct{}, 4)
++	client, err := NewClient(ClientOptions{
++		Context: ctx, Server: g.server.URL, Flavor: FlavorH3C,
++		Username: "fixture", Password: "configured<&>password", Cookie: cookie,
++		TLSConfig:             ClientTLSOptions{Config: &tls.Config{InsecureSkipVerify: true}},
++		OnTunnelConfiguration: func(TunnelConfigurationEvent) error { ready <- struct{}{}; return nil },
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { client.Close() })
++	if err := client.Start(); err != nil {
++		t.Fatal(err)
++	}
++	return client, ready
++}
++
++func h3cRenewalPacket(t *testing.T, ctx context.Context, client *Client, marker byte) {
++	t.Helper()
++	packet := make([]byte, 20)
++	packet[0], packet[19] = 0x45, marker
++	binary.BigEndian.PutUint16(packet[2:4], uint16(len(packet)))
++	if err := client.WriteDataPacket(packet); err != nil {
++		t.Fatal(err)
++	}
++	echo, err := client.ReadDataPacket(ctx)
++	if err != nil || !bytes.Equal(packet, echo) {
++		t.Fatalf("renewed tunnel packet roundtrip failed: %v", err)
++	}
++}
++
++func TestH3CExpiredSessionReauthenticates(t *testing.T) {
++	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden} {
++		t.Run(fmt.Sprint(status), func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
++			defer cancel()
++			gateway := newH3CRenewalGateway(t, ctx, status, 2)
++			client, ready := gateway.client(t, ctx, "")
++			if err := client.WaitReady(ctx); err != nil {
++				t.Fatal(err)
++			}
++			select {
++			case <-ready:
++			case <-ctx.Done():
++				t.Fatal(ctx.Err())
++			}
++			h3cRenewalPacket(t, ctx, client, 1)
++			close(gateway.expire)
++			select {
++			case <-ready:
++			case <-ctx.Done():
++				t.Fatal("session expired; password renewal failed:", ctx.Err())
++			}
++			h3cRenewalPacket(t, ctx, client, 2)
++			if err := client.Close(); err != nil {
++				t.Fatal(err)
++			}
++			if gateway.logins.Load() != 2 || gateway.rejected.Load() != 1 || gateway.tunnels.Load() != 2 || gateway.logouts.Load() != 2 {
++				t.Fatalf("wrong renewal lifecycle: logins=%d rejected=%d tunnels=%d logouts=%d", gateway.logins.Load(), gateway.rejected.Load(), gateway.tunnels.Load(), gateway.logouts.Load())
++			}
++		})
++	}
++}
++
++func TestH3CRejectedCookieFallsBackToPassword(t *testing.T) {
++	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
++	defer cancel()
++	gateway := newH3CRenewalGateway(t, ctx, http.StatusUnauthorized, 1)
++	client, _ := gateway.client(t, ctx, "stale-session")
++	if err := client.WaitReady(ctx); err != nil {
++		t.Fatal("stale cookie did not fall back to configured password:", err)
++	}
++	h3cRenewalPacket(t, ctx, client, 1)
++	client.Close()
++	if gateway.logins.Load() != 1 || gateway.rejected.Load() != 1 {
++		t.Fatal("stale cookie fallback did not perform exactly one password login")
++	}
++}
++
++func TestH3CRejectedPasswordStopsRenewal(t *testing.T) {
++	for _, accepted := range []int32{0, 1} {
++		t.Run(fmt.Sprintf("successful-logins-%d", accepted), func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
++			gateway := newH3CRenewalGateway(t, ctx, http.StatusUnauthorized, accepted)
++			client, _ := gateway.client(t, ctx, "")
++			err := client.WaitReady(ctx)
++			if accepted == 1 {
++				if err != nil {
++					t.Fatal(err)
++				}
++				h3cRenewalPacket(t, ctx, client, 1)
++				close(gateway.expire)
++				_, err = client.ReadDataPacket(ctx)
++			}
++			if !errors.Is(err, ErrAuthenticationFailed) {
++				t.Fatalf("rejected password must terminate authentication: %v", err)
++			}
++			client.Close()
++			if gateway.logins.Load() != accepted+1 {
++				t.Fatal("rejected password was retried", gateway.logins.Load())
++			}
++		})
 +	}
 +}
