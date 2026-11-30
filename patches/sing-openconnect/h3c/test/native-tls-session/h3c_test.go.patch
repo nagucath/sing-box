@@ -1,9 +1,9 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..91f7b45c914c2d1e1036967181cfc5e71ed1c56a
+index 0000000000000000000000000000000000000000..f2336e19511b5907da1480dce57a554fab3fa198
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,131 @@
 +package openconnect
 +
 +import (
@@ -122,12 +122,16 @@ index 0000000000000000000000000000000000000000..91f7b45c914c2d1e1036967181cfc5e7
 +}
 +
 +func TestH3CRejectsConfiguredClientCertificate(t *testing.T) {
-+    client, err := NewClient(ClientOptions{
-+        Server: "https://gateway.example", Flavor: FlavorH3C,
-+        TLSConfig: ClientTLSOptions{Config: &tls.Config{
-+            GetClientCertificate: func(*tls.CertificateRequestInfo) (*tls.Certificate, error) { return &tls.Certificate{}, nil },
-+        }},
-+    })
-+    if client != nil { defer client.Close() }
-+    if !errors.Is(err, ErrProtocolNotSupported) { t.Fatalf("configured identity accepted: %v", err) }
++	client, err := NewClient(ClientOptions{
++		Server: "https://gateway.example", Flavor: FlavorH3C,
++		TLSConfig: ClientTLSOptions{Config: &tls.Config{
++			GetClientCertificate: func(*tls.CertificateRequestInfo) (*tls.Certificate, error) { return &tls.Certificate{}, nil },
++		}},
++	})
++	if client != nil {
++		defer client.Close()
++	}
++	if !errors.Is(err, ErrProtocolNotSupported) {
++		t.Fatalf("configured identity accepted: %v", err)
++	}
 +}

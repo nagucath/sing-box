@@ -9,7 +9,7 @@ concurrency:
   group: openconnect-infra-generation-${{ github.ref }}
   cancel-in-progress: true
 env:
-  INFRA_REVISION: 7d60bda4956b5a9677be0ae863a2b269abbca953
+  INFRA_REVISION: b28f428c30ed18eee07dd4bbd500c54b898e339c
   INFRA_BASE: be3f7bae9efc488e8e6801e882b70a6038d1d359
 jobs:
   provider:
@@ -101,7 +101,7 @@ jobs:
       GOWORK: 'off'
       GOPRIVATE: github.com/wignerStan/infra
       GOTOOLCHAIN: local
-      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130022931-7d60bda4956b
+      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130023955-b28f428c30ed
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:

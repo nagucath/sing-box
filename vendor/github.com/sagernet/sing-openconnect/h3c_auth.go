@@ -2,28 +2,24 @@ package openconnect
 
 import (
 	"context"
-	"crypto/tls"
-	"encoding/xml"
-	"io"
+	"errors"
 	"net"
 	"net/http"
-	"net/http/cookiejar"
-	"net/url"
-	"strings"
+	"net/netip"
 	"sync"
-	"time"
 
-	"github.com/imroc/req/v3"
+	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
 	M "github.com/sagernet/sing/common/metadata"
+	"github.com/wignerStan/infra/go/network/openconnect/h3c"
 )
 
 const FlavorH3C = "h3c"
-const h3cUserAgent = "SSLVPN-Client/7.0"
+const h3cUserAgent = h3c.UserAgent
 
 type h3cFrontend struct {
 	client *Client
-	native *req.Transport
+	native *h3c.Client
 }
 type h3cAuthentication struct {
 	frontend     *h3cFrontend
@@ -33,73 +29,44 @@ type h3cAuthentication struct {
 }
 type h3cObtainedSession struct {
 	frontend *h3cFrontend
-	http     *http.Client
-	jar      http.CookieJar
-	once     sync.Once
-	closeErr error
+	native   *h3c.Authentication
 }
-type h3cDialer struct{ client *Client }
+type h3cSession struct {
+	*h3c.Session
+	client *Client
+	done   chan error
+}
 
-func (d h3cDialer) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
-	return d.client.options.Dialer.DialContext(ctx, network, M.ParseSocksaddr(address))
-}
 func init() { registerFlavorFrontend(FlavorH3C, newH3CFrontend) }
 func newH3CFrontend(client *Client) (flavorFrontend, error) {
-	if client.serverURL.Path != "" && client.serverURL.Path != "/" {
-		return nil, E.Extend(ErrProtocolNotSupported, "H3C requires a gateway origin")
-	}
-	if client.tlsConfig.MinVersion > tls.VersionTLS12 || client.tlsConfig.MaxVersion != 0 {
-		return nil, E.Extend(ErrProtocolNotSupported, "H3C browser TLS supports the default TLS version policy")
-	}
 	if client.configuredTLSClientCertificate() || client.options.Token != nil || client.options.PasswordAuthenticationDisabled || len(client.options.FormEntries) > 0 {
 		return nil, E.Extend(ErrProtocolNotSupported, "H3C supports configured password or direct Cookie authentication")
 	}
-	config := client.tlsConfig.Clone()
-	// OpenConnect owns trust and pin verification; retain it after the browser handshake.
-	config.VerifyConnection = nil
-	browser := req.C().SetProxy(nil).SetDial(h3cDialer{client}.DialContext).ImpersonateChrome().SetTLSClientConfig(config)
-	native := browser.GetTransport()
-	handshake := native.TLSHandshakeContext
-	native.SetTLSHandshake(func(ctx context.Context, address string, plain net.Conn) (net.Conn, *tls.ConnectionState, error) {
-		conn, state, err := handshake(ctx, address, plain)
-		if err != nil {
-			return nil, nil, err
-		}
-		if client.tlsConfig.VerifyConnection != nil {
-			if err = client.tlsConfig.VerifyConnection(*state); err != nil {
-				conn.Close()
-				return nil, nil, err
-			}
-		}
-		return conn, state, nil
+	// Upstream always wraps certificate selection. The gate above rejects configured identities.
+	tlsConfig := client.tlsConfig.Clone()
+	tlsConfig.GetClientCertificate = nil
+	native, err := h3c.New(h3c.Options{
+		Server: client.serverURL.String(), Username: client.options.Username,
+		Password: client.options.Password, AuthGroup: client.options.AuthGroup,
+		UserAgent: client.options.UserAgent, MTU: client.options.MTU, TLSConfig: tlsConfig,
+		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+			return client.options.Dialer.DialContext(ctx, network, M.ParseSocksaddr(address))
+		},
 	})
+	if err != nil {
+		return nil, h3cError(err)
+	}
 	return &h3cFrontend{client: client, native: native}, nil
-}
-func (f *h3cFrontend) dialTLS(ctx context.Context, address string) (net.Conn, *tls.ConnectionState, error) {
-	plain, err := h3cDialer{f.client}.DialContext(ctx, "tcp", address)
-	if err != nil {
-		return nil, nil, err
-	}
-	conn, state, err := f.native.TLSHandshakeContext(ctx, address, plain)
-	if err != nil {
-		plain.Close()
-		return nil, nil, err
-	}
-	if err = ctx.Err(); err != nil {
-		conn.Close()
-		return nil, nil, err
-	}
-	return conn, state, nil
 }
 func (f *h3cFrontend) BeginAuthentication() authContinuation { return &h3cAuthentication{frontend: f} }
 func (a *h3cAuthentication) Done() <-chan error              { return nil }
 func (a *h3cAuthentication) Close() error {
 	a.mu.Lock()
+	defer a.mu.Unlock()
 	a.closed = true
 	if a.cancel != nil {
 		a.cancel()
 	}
-	a.mu.Unlock()
 	return nil
 }
 func (a *h3cAuthentication) Advance(ctx context.Context, response *authenticationResponse) (obtainedSession, *authenticationRequest, error) {
@@ -113,120 +80,83 @@ func (a *h3cAuthentication) Advance(ctx context.Context, response *authenticatio
 	a.cancel = cancel
 	a.mu.Unlock()
 	defer cancel()
-	state, err := a.frontend.authenticateH3C(ctx)
+	f := a.frontend
+	var jar http.CookieJar
+	if direct := f.client.takeDirectCookie(); direct != "" {
+		var err error
+		jar, _, err = newDirectCookieJar(f.client.serverURL, direct, "svpnginfo")
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	state, err := f.native.Authenticate(ctx, jar)
 	if err != nil {
-		return nil, nil, err
+		f.native.CloseIdleConnections()
+		return nil, nil, h3cError(err)
 	}
 	if ctx.Err() != nil {
 		state.Close()
 		return nil, nil, ctx.Err()
 	}
-	return state, nil, nil
+	return &h3cObtainedSession{frontend: f, native: state}, nil, nil
 }
-func (f *h3cFrontend) authenticateH3C(ctx context.Context) (*h3cObtainedSession, error) {
-	nativeJar, err := cookiejar.New(nil)
-	var jar http.CookieJar = nativeJar
-	if err != nil {
-		return nil, err
+func (s *h3cObtainedSession) Close() error { return h3cError(s.native.Close()) }
+func (f *h3cFrontend) ConnectTunnel(ctx context.Context, obtained obtainedSession) (clientSession, error) {
+	state, ok := obtained.(*h3cObtainedSession)
+	if !ok || state == nil || state.frontend != f {
+		return nil, E.Extend(ErrProtocolNotSupported, "invalid H3C obtained session")
 	}
-	direct := f.client.takeDirectCookie()
-	if direct != "" {
-		jar, _, err = newDirectCookieJar(f.client.serverURL, direct, "svpnginfo")
-		if err != nil {
-			return nil, err
+	session := &h3cSession{client: f.client, done: make(chan error, 1)}
+	native, err := f.native.NewSession(ctx, state.native, func(ctx context.Context, packet []byte) {
+		f.client.pushIncomingDataPacketContext(ctx, buf.As(packet))
+	}, func() { f.client.setActiveTransport(session, TransportTLS) })
+	if err != nil {
+		return nil, h3cError(err)
+	}
+	session.Session = native
+	go func() { session.done <- h3cError(<-native.Done()) }()
+	return session, nil
+}
+func (s *h3cSession) Start() error       { return h3cError(s.Session.Start()) }
+func (s *h3cSession) Done() <-chan error { return s.done }
+func (s *h3cSession) Close() error {
+	err := s.Session.Close()
+	s.client.stopActiveTransport(s)
+	return h3cError(err)
+}
+func (s *h3cSession) WriteDataPackets(packets [][]byte) error {
+	return h3cError(s.WritePackets(packets))
+}
+func (s *h3cSession) WriteDataPacketBuffers(packets []*buf.Buffer) error {
+	defer buf.ReleaseMulti(packets)
+	data := make([][]byte, len(packets))
+	for i, packet := range packets {
+		data[i] = packet.Bytes()
+	}
+	return s.WriteDataPackets(data)
+}
+func (s *h3cSession) TunnelConfiguration() TunnelConfiguration {
+	native := s.Configuration()
+	configuration := TunnelConfiguration{MTU: native.MTU, Addresses: append([]netip.Prefix(nil), native.Addresses...), defaultIPv4RouteSuppressed: true, defaultIPv6RouteSuppressed: true}
+	for _, route := range native.Routes {
+		configuration.Routes = append(configuration.Routes, TunnelRoute{Prefix: route})
+	}
+	return configuration
+}
+func h3cError(err error) error {
+	if err == nil {
+		return nil
+	}
+	for _, pair := range [][2]error{
+		{h3c.ErrClosed, ErrClientClosed},
+		{h3c.ErrDataChannelNotReady, ErrDataChannelNotReady},
+		{h3c.ErrAuthenticationFailed, ErrAuthenticationFailed},
+		{h3c.ErrProtocolNotSupported, ErrProtocolNotSupported},
+		{h3c.ErrConfiguration, errTunnelConfiguration},
+	} {
+		if errors.Is(err, pair[0]) {
+			return errors.Join(err, pair[1])
 		}
 	}
-	state := &h3cObtainedSession{frontend: f, jar: jar, http: &http.Client{Transport: f.native, Jar: jar, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
-	if direct != "" {
-		return state, nil
-	}
-	if f.client.options.Username == "" || f.client.options.Password == "" {
-		return nil, E.Extend(ErrAuthenticationFailed, "H3C username/password required")
-	}
-	path := "/client_getinfo.cgi"
-	if f.client.options.AuthGroup != "" {
-		path += "?" + url.Values{"domain": {f.client.options.AuthGroup}}.Encode()
-	}
-	r, err := state.request(ctx, http.MethodGet, path, nil)
-	if err != nil {
-		return nil, err
-	}
-	var capabilities struct {
-		Auth struct {
-			Password string `xml:"supportPassword"`
-			Captcha  string `xml:"supportvldimg"`
-		} `xml:"gatewayinfo>auth"`
-	}
-	err = xml.NewDecoder(io.LimitReader(r.Body, 65536)).Decode(&capabilities)
-	r.Body.Close()
-	if err != nil || r.StatusCode != 200 || strings.TrimSpace(capabilities.Auth.Password) != "true" || strings.TrimSpace(capabilities.Auth.Captcha) == "true" {
-		return nil, E.Extend(ErrProtocolNotSupported, "H3C password capability or verification challenge unsupported")
-	}
-	data := struct {
-		XMLName  xml.Name `xml:"data"`
-		Username string   `xml:"username"`
-		Password string   `xml:"password"`
-		Code     string   `xml:"vldCode"`
-		Language string   `xml:"language"`
-		OS       string   `xml:"OS"`
-	}{Username: f.client.options.Username, Password: f.client.options.Password, Language: "EN", OS: "Linux"}
-	body, err := xml.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-	r, err = state.request(ctx, http.MethodPost, "/_xml/login.cgi", url.Values{"request": {string(body)}})
-	if err != nil {
-		return nil, err
-	}
-	var result struct {
-		Result string `xml:"result"`
-	}
-	err = xml.NewDecoder(io.LimitReader(r.Body, 65536)).Decode(&result)
-	r.Body.Close()
-	if err != nil || r.StatusCode != 200 || !strings.EqualFold(strings.TrimSpace(result.Result), "success") {
-		return nil, E.Extend(ErrAuthenticationFailed, "H3C login rejected; no automatic password retry")
-	}
-	return state, nil
-}
-func (s *h3cObtainedSession) request(ctx context.Context, method, path string, form url.Values) (*http.Response, error) {
-	u := *s.frontend.client.serverURL
-	relative, err := url.Parse(path)
-	if err != nil || relative.IsAbs() || relative.Host != "" {
-		return nil, E.Extend(ErrProtocolNotSupported, "invalid H3C control path")
-	}
-	u.Path = relative.Path
-	u.RawPath = ""
-	u.RawQuery = relative.RawQuery
-	u.Fragment = ""
-	var body io.Reader
-	if form != nil {
-		body = strings.NewReader(form.Encode())
-	}
-	r, err := http.NewRequestWithContext(ctx, method, u.String(), body)
-	if err != nil {
-		return nil, err
-	}
-	agent := s.frontend.client.options.UserAgent
-	if agent == "" {
-		agent = h3cUserAgent
-	}
-	r.Header.Set("User-Agent", agent)
-	if form != nil {
-		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	}
-	return s.http.Do(r)
-}
-func (s *h3cObtainedSession) Close() error {
-	s.once.Do(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		r, err := s.request(ctx, http.MethodGet, "/_xml/logout.cgi", nil)
-		if err == nil {
-			r.Body.Close()
-		} else {
-			s.closeErr = err
-		}
-		s.frontend.native.CloseIdleConnections()
-	})
-	return s.closeErr
+	return err
 }
