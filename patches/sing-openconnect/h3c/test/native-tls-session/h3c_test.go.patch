@@ -1,9 +1,9 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..21bbb4608812670bf578453a3e077fa74a83f56f
+index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c845ffffa7
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,371 @@
 +package openconnect
 +
 +import (
@@ -272,7 +272,7 @@ index 0000000000000000000000000000000000000000..21bbb4608812670bf578453a3e077fa7
 +func TestH3CInvalidFrameRecovers(t *testing.T) {
 +	for name, frame := range map[string][]byte{
 +		"header": {2, 0, 0, 0},
-+		"ipv4": {1, 0, 0, 1, 0x45},
++		"ipv4":   {1, 0, 0, 1, 0x45},
 +	} {
 +		t.Run(name, func(t *testing.T) {
 +			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -280,12 +280,17 @@ index 0000000000000000000000000000000000000000..21bbb4608812670bf578453a3e077fa7
 +			gateway := newH3CRenewalGateway(t, ctx, 536, 2)
 +			gateway.failureFrame = frame
 +			client, ready := gateway.client(t, ctx, "")
-+			select { case <-ready: case <-ctx.Done(): t.Fatal(ctx.Err()) }
++			select {
++			case <-ready:
++			case <-ctx.Done():
++				t.Fatal(ctx.Err())
++			}
 +			h3cRenewalPacket(t, ctx, client, 1)
 +			close(gateway.expire)
 +			select {
 +			case <-ready:
-+			case <-ctx.Done(): t.Fatal("invalid frame stopped password recovery:", ctx.Err())
++			case <-ctx.Done():
++				t.Fatal("invalid frame stopped password recovery:", ctx.Err())
 +			}
 +			h3cRenewalPacket(t, ctx, client, 2)
 +			client.Close()

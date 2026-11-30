@@ -21,3 +21,9 @@ This focused Go module is the reusable library boundary requested by the extract
 Native TLS fixtures cover password escaping, cookie propagation, packet roundtrip,
 configuration validation, and trust rejection before application bytes.
 GitHub Actions owns formatting, module resolution, builds, tests, and vet.
+
+`ErrInvalidFrame` rejects a malformed inbound packet stream. Close that session
+and let the application's reconnect policy establish a new stream; the error is
+not `ErrProtocolNotSupported`. An invalid header reports only its four framing
+bytes, never packet contents. Unsupported configuration and rejected passwords
+retain their existing terminal classification.
