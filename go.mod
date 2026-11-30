@@ -190,7 +190,7 @@ require (
 	github.com/tjfoc/gmsm v1.4.1 // indirect
 	github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701 // indirect
 	github.com/vishvananda/netlink v1.3.1 // indirect
-	github.com/wignerStan/infra/go v0.0.0-20261130233354-d99aa216ace2 // indirect
+	github.com/wignerStan/infra/go v0.0.0-20261130234026-f31710120448 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	github.com/zeebo/blake3 v0.2.4 // indirect
