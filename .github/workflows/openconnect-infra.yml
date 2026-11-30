@@ -7,7 +7,7 @@ concurrency:
   group: openconnect-infra-generation-${{ github.ref }}
   cancel-in-progress: true
 env:
-  INFRA_REVISION: 76edc3508a61e43e4640af6ef9233b9d65cf1b65
+  INFRA_REVISION: d99aa216ace23c56dfb5124a8483d1e34ab53403
   INFRA_BASE: be3f7bae9efc488e8e6801e882b70a6038d1d359
 jobs:
   provider:
@@ -99,7 +99,7 @@ jobs:
       GOWORK: 'off'
       GOPRIVATE: github.com/wignerStan/infra
       GOTOOLCHAIN: local
-      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130081520-76edc3508a61
+      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130233354-d99aa216ace2
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -119,6 +119,28 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a') as output:
               output.write('GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=http.https://github.com/.extraheader\nGIT_CONFIG_VALUE_0='+header+'\n')
           PY
+      - name: Refresh the planned adapter patch input digest
+        run: |
+          python3 - <<'PY'
+          import importlib.util, json, shutil, tempfile
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location('patches', 'patches/sing-openconnect/run.py')
+          package = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(package)
+          source = package.metadata()
+          info = json.loads(package.run('go', 'mod', 'download', '-json', source['module'] + '@' + source['version']))
+          if info['Sum'] != source['sum']: raise SystemExit('upstream checksum mismatch')
+          with tempfile.TemporaryDirectory() as folder:
+              staged = Path(folder) / 'module'
+              shutil.copytree(info['Dir'], staged)
+              for path in [staged, *staged.rglob('*')]: path.chmod(0o755 if path.is_dir() else 0o644)
+              for item in source['patches']:
+                  package.run('git', 'apply', '--no-index', str(package.PACKAGE / item['path']), cwd=staged)
+              metadata = package.PACKAGE / 'source.json'
+              data = json.loads(metadata.read_text())
+              data['result_sha256'] = package.tree_digest(staged)
+              metadata.write_text(json.dumps(data, indent=2) + '\n')
+          PY
       - name: Regenerate existing adapter patches and vendor
         run: |
           set -euo pipefail
@@ -127,7 +149,7 @@ jobs:
           python3 tools/vendor/materialize.py --keep-work
           python3 tools/vendor/verify.py
           python3 patches/sing-openconnect/run.py test
-      - name: Verify that the expired-session fixtures fail with the previous adapter
+      - name: Prove the malformed-stream regression against the deployed provider
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -135,20 +157,20 @@ jobs:
           import base64, json, os, subprocess
           from pathlib import Path
           root = Path.cwd()
-          previous = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c_auth.go'
-          source = subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/vendor/github.com/sagernet/sing-openconnect/h3c_auth.go?ref=e212a8c3e8bbf1d153cc48ef3f094ca4e57490b2', '--jq', '.content'])
+          previous = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-session.go'
+          source = subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/vendor/github.com/wignerStan/infra/go/network/openconnect/h3c/session.go?ref=01797c0002764c2daa91c4f2b30ea102856f9d8a', '--jq', '.content'])
           previous.write_bytes(base64.b64decode(source))
           module = root / 'vendor/github.com/sagernet/sing-openconnect'
           overlay = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-overlay.json'
           overlay.write_text(json.dumps({'Replace': {
-              str(module / 'h3c_auth.go'): str(previous),
+              str(root / 'vendor/github.com/wignerStan/infra/go/network/openconnect/h3c/session.go'): str(previous),
               str(module / 'h3c_test.go'): str(root / '.vendor-work/sing-openconnect/h3c_test.go'),
           }}))
-          result = subprocess.run(['go', 'test', '-mod=vendor', '-race', '-overlay=' + str(overlay), '-count=1', '-timeout=1m', '-run', '^TestH3CExpiredSessionReauthenticates$', 'github.com/sagernet/sing-openconnect'], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          result = subprocess.run(['go', 'test', '-mod=vendor', '-race', '-overlay=' + str(overlay), '-count=1', '-timeout=1m', '-run', '^TestH3CInvalidFrameRecovers$', 'github.com/sagernet/sing-openconnect'], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           print(result.stdout)
-          if result.returncode == 0 or 'session expired; password renewal failed:' not in result.stdout:
-              raise SystemExit('previous adapter did not reproduce the expiry regression')
-          print('Previous adapter fails expired-session renewal; the patched adapter passed all fixtures.')
+          if result.returncode == 0 or 'invalid frame stopped password recovery:' not in result.stdout:
+              raise SystemExit('deployed provider did not reproduce the framing regression')
+          print('Deployed provider stops after invalid frames; corrected provider reconnects and renews with the configured password.')
           PY
       - name: Export generated product source
         if: always()
