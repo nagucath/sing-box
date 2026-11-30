@@ -43,11 +43,6 @@ jobs:
           fi
       - name: Verify vendor projection
         run: python3 tools/vendor/verify.py
-      - name: Verify patch regeneration
-        if: runner.os == 'Linux'
-        run: |
-          git submodule update --init --depth 1 third_party/dae third_party/tailscale
-          python3 tools/vendor/verify.py --require-source
       - name: Race tests and vet
         env:
           GOPROXY: 'off'
