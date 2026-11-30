@@ -159,6 +159,12 @@ Configured CA and certificate-pin verification apply to both login and the
 packet channel. Client certificates, tokens and custom TLS version bounds are
 currently rejected by this flavor.
 
+When the gateway rejects an expired session with HTTP 401 or 403, the client
+discards its cookie and logs in again with the configured `username` and
+`password`, then reconnects the tunnel. A rejected password stops authentication
+instead of retrying indefinitely. No separate refresh token or renewal option
+is required.
+
 ### username
 
 Username used to fill matching authentication form fields.

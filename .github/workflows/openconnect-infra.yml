@@ -128,13 +128,16 @@ jobs:
           python3 tools/vendor/verify.py
           python3 patches/sing-openconnect/run.py test
       - name: Verify that the expired-session fixtures fail with the previous adapter
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import base64, json, os, subprocess
           from pathlib import Path
           root = Path.cwd()
           previous = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c_auth.go'
-          previous.write_bytes(subprocess.check_output(['git', 'show', 'e212a8c3e8bbf1d153cc48ef3f094ca4e57490b2:vendor/github.com/sagernet/sing-openconnect/h3c_auth.go']))
+          source = subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/vendor/github.com/sagernet/sing-openconnect/h3c_auth.go?ref=e212a8c3e8bbf1d153cc48ef3f094ca4e57490b2', '--jq', '.content'])
+          previous.write_bytes(base64.b64decode(source))
           module = root / 'vendor/github.com/sagernet/sing-openconnect'
           overlay = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-overlay.json'
           overlay.write_text(json.dumps({'Replace': {

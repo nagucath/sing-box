@@ -1,9 +1,9 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..91902710a7eb6ddaf3eb1c395163fb2a44b0d49a
+index 0000000000000000000000000000000000000000..dffeb688df822173e4eac3b07b63cfe102d12da3
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,334 @@
 +package openconnect
 +
 +import (
@@ -139,9 +139,9 @@ index 0000000000000000000000000000000000000000..91902710a7eb6ddaf3eb1c395163fb2a
 +}
 +
 +type h3cRenewalGateway struct {
-+	server *httptest.Server
-+	expire chan struct{}
-+	expired atomic.Bool
++	server                             *httptest.Server
++	expire                             chan struct{}
++	expired                            atomic.Bool
 +	logins, logouts, rejected, tunnels atomic.Int32
 +}
 +
@@ -237,7 +237,7 @@ index 0000000000000000000000000000000000000000..91902710a7eb6ddaf3eb1c395163fb2a
 +	client, err := NewClient(ClientOptions{
 +		Context: ctx, Server: g.server.URL, Flavor: FlavorH3C,
 +		Username: "fixture", Password: "configured<&>password", Cookie: cookie,
-+		TLSConfig: ClientTLSOptions{Config: &tls.Config{InsecureSkipVerify: true}},
++		TLSConfig:             ClientTLSOptions{Config: &tls.Config{InsecureSkipVerify: true}},
 +		OnTunnelConfiguration: func(TunnelConfigurationEvent) error { ready <- struct{}{}; return nil },
 +	})
 +	if err != nil {
@@ -276,13 +276,15 @@ index 0000000000000000000000000000000000000000..91902710a7eb6ddaf3eb1c395163fb2a
 +			}
 +			select {
 +			case <-ready:
-+			case <-ctx.Done(): t.Fatal(ctx.Err())
++			case <-ctx.Done():
++				t.Fatal(ctx.Err())
 +			}
 +			h3cRenewalPacket(t, ctx, client, 1)
 +			close(gateway.expire)
 +			select {
 +			case <-ready:
-+			case <-ctx.Done(): t.Fatal("session expired; password renewal failed:", ctx.Err())
++			case <-ctx.Done():
++				t.Fatal("session expired; password renewal failed:", ctx.Err())
 +			}
 +			h3cRenewalPacket(t, ctx, client, 2)
 +			if err := client.Close(); err != nil {
@@ -319,7 +321,9 @@ index 0000000000000000000000000000000000000000..91902710a7eb6ddaf3eb1c395163fb2a
 +			client, _ := gateway.client(t, ctx, "")
 +			err := client.WaitReady(ctx)
 +			if accepted == 1 {
-+				if err != nil { t.Fatal(err) }
++				if err != nil {
++					t.Fatal(err)
++				}
 +				h3cRenewalPacket(t, ctx, client, 1)
 +				close(gateway.expire)
 +				_, err = client.ReadDataPacket(ctx)

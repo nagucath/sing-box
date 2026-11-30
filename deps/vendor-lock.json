@@ -116,18 +116,18 @@
         {
           "order": 3,
           "path": "h3c/hook/infra-client/h3c_auth.go.patch",
-          "sha256": "b300c87bd08b07f51f97c01821b51ee86b6f24e88b43d183010e05752bb1d17e",
+          "sha256": "585fe3c8998dc2d4076366c5b57d27557e83c01a121f1f0203a1cb73f31b7f1c",
           "target": "h3c_auth.go"
         },
         {
           "order": 4,
           "path": "h3c/test/native-tls-session/h3c_test.go.patch",
-          "sha256": "606970e3b32808cbd851437056355ad0d4e6ac21097d0b932645d3a6235fe075",
+          "sha256": "f6da32d82b26bd98080d1aa719c37940d1137bdc8d70e3a7de78941672d0b67c",
           "target": "h3c_test.go"
         }
       ],
       "path": ".vendor-work/sing-openconnect",
-      "result_sha256": "a43b9853b73944f9126e5de4b71f41cfab2652bbbf57bbd56f39532f8405fac0",
+      "result_sha256": "9fa83d092d32a17d575920ccc4bc24ddaf7e22d705037c3afcec42c896278c8a",
       "sum": "h1:gAt6mkxVJW9pgE9kNk/IvJRCLccDWQ1rTuZPSxnex4s=",
       "upstream_commit": "31db24231febde30a249e95034d6a3ddf9520b78",
       "version": "v0.1.1-0.20261119021124-31db24231feb"
@@ -758,7 +758,7 @@
     "format": "go-mod-vendor",
     "modules_txt_sha256": "34b59c38e9810298ba7e27ef350fc5dad26b87bef8b08f68864f0564aa873e6e",
     "path": "vendor",
-    "tree_sha256": "483bf00b95d3dc4c459dfa25a378a97f7199845ab98cb507b7564259603dafb4"
+    "tree_sha256": "221be70976812e1c5e806376f85975de529d94bfe6fb9ad4f8d1075017ea43be"
   },
   "schema_version": "sing-box-vendor-lock/v2"
 }
