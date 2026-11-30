@@ -127,6 +127,26 @@ jobs:
           python3 tools/vendor/materialize.py --keep-work
           python3 tools/vendor/verify.py
           python3 patches/sing-openconnect/run.py test
+      - name: Verify that the expired-session fixtures fail with the previous adapter
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          root = Path.cwd()
+          previous = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c_auth.go'
+          previous.write_bytes(subprocess.check_output(['git', 'show', 'e212a8c3e8bbf1d153cc48ef3f094ca4e57490b2:vendor/github.com/sagernet/sing-openconnect/h3c_auth.go']))
+          module = root / 'vendor/github.com/sagernet/sing-openconnect'
+          overlay = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-overlay.json'
+          overlay.write_text(json.dumps({'Replace': {
+              str(module / 'h3c_auth.go'): str(previous),
+              str(module / 'h3c_test.go'): str(root / '.vendor-work/sing-openconnect/h3c_test.go'),
+          }}))
+          result = subprocess.run(['go', 'test', '-mod=vendor', '-race', '-overlay=' + str(overlay), '-count=1', '-timeout=1m', '-run', '^TestH3CExpiredSessionReauthenticates$', 'github.com/sagernet/sing-openconnect'], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          print(result.stdout)
+          if result.returncode == 0 or 'session expired; password renewal failed:' not in result.stdout:
+              raise SystemExit('previous adapter did not reproduce the expiry regression')
+          print('Previous adapter fails expired-session renewal; the patched adapter passed all fixtures.')
+          PY
       - name: Export generated product source
         if: always()
         run: |
