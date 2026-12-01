@@ -9,6 +9,7 @@ var (
 	ErrAuthenticationFailed = errors.New("H3C authentication failed")
 	ErrProtocolNotSupported = errors.New("H3C protocol behavior is not supported")
 	ErrInvalidFrame         = errors.New("H3C packet stream is invalid")
+	ErrHeartbeatTimeout     = errors.New("H3C heartbeat responses timed out")
 	ErrConfiguration        = errors.New("H3C tunnel configuration is invalid")
 )
 

@@ -2,7 +2,7 @@ name: Rebased network build
 on:
   workflow_dispatch:
   push:
-    branches: [refactor/openconnect-infra, openconnect/fix/h3c-control-frames]
+    branches: [refactor/openconnect-infra, openconnect/fix/h3c-frame-codec]
 permissions:
   contents: read
 concurrency:
@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="1.15.0-dev.20261201-nagucath.1"
+          version="1.15.0-dev.20261201-nagucath.2"
           mkdir -p "$RUNNER_TEMP/product" "$RUNNER_TEMP/source"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source"
@@ -85,19 +85,19 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/product"
           shasum -a 256 sing-box SOURCE_COMMIT VENDOR_LOCK.json > SHA256SUMS
-          tar -czf "$RUNNER_TEMP/sing-box-v1.15.0-dev.20261201-nagucath.1-${{ matrix.target }}.tar.gz" sing-box SOURCE_COMMIT VENDOR_LOCK.json SHA256SUMS
+          tar -czf "$RUNNER_TEMP/sing-box-v1.15.0-dev.20261201-nagucath.2-${{ matrix.target }}.tar.gz" sing-box SOURCE_COMMIT VENDOR_LOCK.json SHA256SUMS
       - uses: actions/upload-artifact@v4
         id: artifact
         continue-on-error: true
         with:
           name: sing-box-${{ matrix.target }}-${{ github.sha }}
-          path: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261201-nagucath.1-${{ matrix.target }}.tar.gz
+          path: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261201-nagucath.2-${{ matrix.target }}.tar.gz
           if-no-files-found: error
           retention-days: 1
       - name: Export checksummed package if artifact storage is full
         if: steps.artifact.outcome == 'failure'
         env:
-          PACKAGE_PATH: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261201-nagucath.1-${{ matrix.target }}.tar.gz
+          PACKAGE_PATH: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261201-nagucath.2-${{ matrix.target }}.tar.gz
         run: |
           python3 - <<'PY'
           import base64, hashlib, os

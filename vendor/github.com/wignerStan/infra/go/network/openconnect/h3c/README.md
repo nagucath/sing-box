@@ -27,3 +27,16 @@ and let the application's reconnect policy establish a new stream; the error is
 not `ErrProtocolNotSupported`. An invalid header reports only its four framing
 bytes, never packet contents. Unsupported configuration and rejected passwords
 retain their existing terminal classification.
+
+Frames are `[type, subtype, uint16 payload length in network byte order, payload]`.
+IP data uses type1/subtype0. Heartbeat requests are `02 01 00 00`; the live
+gateway returns `02 02 00 00`. These are control headers, not IP payload bytes.
+The session sends heartbeats at the gateway's KEEPALIVETIME interval (default
+30s), accepts acknowledgements without reconnecting, and closes after five
+unanswered probes. Data and control writes share one serialized encoder. Reads
+retain exact boundaries across fragmented/coalesced TLS records. Unsupported
+DTLS offers and unknown complete control messages are consumed without delivery
+to the IP callback; forced logout stops authentication. Network reconfiguration
+requires reopening the tunnel so the consumer republishes its IP configuration.
+
+Wire evidence and counterfactual regression: `CODEC.md` and `frame_test.go`.

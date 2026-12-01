@@ -1,9 +1,9 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c845ffffa7
+index 0000000000000000000000000000000000000000..ccc41f9909e759dfecadee831572181d29c73b3d
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,371 @@
+@@ -0,0 +1,417 @@
 +package openconnect
 +
 +import (
@@ -23,7 +23,16 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +)
 +
 +func TestH3CNativePacketSession(t *testing.T) {
-+	var logins, logouts atomic.Int32
++	h3cNativePacketSession(t, false)
++}
++
++func TestH3CValidHeartbeatStaysConnected(t *testing.T) {
++	h3cNativePacketSession(t, true)
++}
++
++func h3cNativePacketSession(t *testing.T, controlFrames bool) {
++	var logins, logouts, tunnels, heartbeats atomic.Int32
++	beats := make(chan struct{}, 8)
 +	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 +		if r.UserAgent() != h3cUserAgent {
 +			t.Error("H3C protocol User-Agent lost")
@@ -48,6 +57,7 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +			logouts.Add(1)
 +			w.WriteHeader(200)
 +		case "/":
++			tunnels.Add(1)
 +			if r.Method != "NET_EXTEND" {
 +				t.Error("wrong H3C upgrade method")
 +				w.WriteHeader(400)
@@ -65,7 +75,17 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +				return
 +			}
 +			defer conn.Close()
-+			io.WriteString(rw, "HTTP/1.1 200 OK\r\nIPADDRESS: 10.0.0.2\r\nSUBNETMASK: 24\r\nROUTES: 172.29.9.0/24;\r\nContent-Length: 0\r\n\r\n")
++			interval := "30"
++			if controlFrames {
++				interval = "1"
++			}
++			io.WriteString(rw, "HTTP/1.1 200 OK\r\nIPADDRESS: 10.0.0.2\r\nSUBNETMASK: 24\r\nROUTES: 172.29.9.0/24;\r\nKEEPALIVETIME: "+interval+"\r\nContent-Length: 0\r\n\r\n")
++			if controlFrames {
++				for _, part := range [][]byte{{2}, {2, 0}, {0}, {3, 3, 0, 0}} {
++					rw.Write(part)
++					rw.Flush()
++				}
++			}
 +			rw.Flush()
 +			for {
 +				var frame [4]byte
@@ -75,6 +95,20 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +				data := make([]byte, binary.BigEndian.Uint16(frame[2:]))
 +				if _, err = io.ReadFull(rw, data); err != nil {
 +					return
++				}
++				if frame[0] == 2 {
++					if !bytes.Equal(frame[:], []byte{2, 1, 0, 0}) {
++						t.Errorf("bad heartbeat encoding: %x", frame)
++						return
++					}
++					heartbeats.Add(1)
++					rw.Write([]byte{2, 2, 0, 0})
++					rw.Flush()
++					beats <- struct{}{}
++					continue
++				}
++				if controlFrames {
++					rw.Write([]byte{2, 2, 0, 0})
 +				}
 +				rw.Write(frame[:2])
 +				rw.Write(frame[2:])
@@ -101,6 +135,15 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +	if err = client.WaitReady(ctx); err != nil {
 +		t.Fatal(err)
 +	}
++	if controlFrames {
++		for range 2 {
++			select {
++			case <-beats:
++			case <-ctx.Done():
++				t.Fatal("valid heartbeat was rejected by codec:", ctx.Err())
++			}
++		}
++	}
 +	configuration := client.TunnelConfiguration()
 +	if len(configuration.Addresses) != 1 || len(configuration.Routes) != 1 || configuration.MTU != 1400 {
 +		t.Fatal("configuration not published")
@@ -120,6 +163,9 @@ index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c8
 +	}
 +	if logins.Load() != 1 || logouts.Load() != 1 {
 +		t.Fatal("authentication/logout not one-shot", logins.Load(), logouts.Load())
++	}
++	if controlFrames && (tunnels.Load() != 1 || heartbeats.Load() < 2) {
++		t.Fatal("valid heartbeat caused reconnect")
 +	}
 +}
 +

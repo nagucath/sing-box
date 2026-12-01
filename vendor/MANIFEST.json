@@ -22,13 +22,13 @@
         {
           "order": 1,
           "path": "dependencies/chore/infra-library/go.mod.patch",
-          "sha256": "eab3df7439e5f9ce61d5da83ada5f6a03e6620743cb2a78c61c374cb68e9d59f",
+          "sha256": "2ca55c72d05cb32caa634f9d5604890303176938c8ba79f4044ba82d1b6dc327",
           "target": "go.mod"
         },
         {
           "order": 2,
           "path": "dependencies/chore/browser-transport/go.sum.patch",
-          "sha256": "fc97b63a3b28d9b0a5014ad5934f3b84114cc6ecc0bdddc3ed64a4d45d8eac98",
+          "sha256": "e688802a92544a64be6559bcb0288d039876103c0c349c3e961c2e1041685d4e",
           "target": "go.sum"
         },
         {
@@ -40,19 +40,19 @@
         {
           "order": 4,
           "path": "h3c/test/native-tls-session/h3c_test.go.patch",
-          "sha256": "2b25ef0af4db15cc793cdec3edc4f161273bad0697bcef164eff3a94a2a5b1c8",
+          "sha256": "9db822a6a210600876825d8199b570600a010ad863b8da51e998a5e5a846e2d7",
           "target": "h3c_test.go"
         }
       ],
       "path": ".vendor-work/sing-openconnect",
-      "result_sha256": "6c7dbe5788a8d0d5ed32756ca074e3163cfd8ea4be8feb760ae7eeedf9cefe43",
+      "result_sha256": "b00a58250959f2edcf487c084fa0f94458f18f3bbfa0676d5c488a82d2e9bbc0",
       "sum": "h1:gAt6mkxVJW9pgE9kNk/IvJRCLccDWQ1rTuZPSxnex4s=",
       "upstream_commit": "31db24231febde30a249e95034d6a3ddf9520b78",
       "version": "v0.1.1-0.20261119021124-31db24231feb"
     }
   ],
   "projection": {
-    "entries": 9578,
+    "entries": 9580,
     "excluded_repository_metadata": [
       {
         "kind": "file",
@@ -674,9 +674,9 @@
       }
     ],
     "format": "go-mod-vendor",
-    "modules_txt_sha256": "7c24cb16dcd984fdbf41e9371ecaf5d86b3ab9603a42256daefdd553086ce0a1",
+    "modules_txt_sha256": "6dd899caf58e3f52e0ebb1846dc7d350f69cf7e3b3e450e0383efa4d2704d4da",
     "path": "vendor",
-    "tree_sha256": "c903e7128658a783592db0ac87557ac0f1b0f7f0fea0713b72b6094af98dfe29"
+    "tree_sha256": "19ccf2145ca4c0cc41419f6ee35d18c2be911697970aa5e71b940b86f7433724"
   },
   "schema_version": "sing-box-vendor-manifest/v2"
 }

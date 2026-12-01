@@ -7,7 +7,7 @@ concurrency:
   group: openconnect-infra-generation-${{ github.ref }}
   cancel-in-progress: true
 env:
-  INFRA_REVISION: f31710120448957e0a250504a24d014fb95d91fd
+  INFRA_REVISION: dba5ff937b7f13584946b504fe6f28ea88860909
   INFRA_BASE: be3f7bae9efc488e8e6801e882b70a6038d1d359
 jobs:
   provider:
@@ -99,7 +99,7 @@ jobs:
       GOWORK: 'off'
       GOPRIVATE: github.com/wignerStan/infra
       GOTOOLCHAIN: local
-      OPENCONNECT_INFRA_VERSION: v0.0.0-20261130234026-f31710120448
+      OPENCONNECT_INFRA_VERSION: v0.0.0-20261201011411-dba5ff937b7f
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -149,7 +149,7 @@ jobs:
           python3 tools/vendor/materialize.py --keep-work
           python3 tools/vendor/verify.py
           python3 patches/sing-openconnect/run.py test
-      - name: Prove the malformed-stream regression against the deployed provider
+      - name: Prove valid heartbeat decoding fails with the previous parser
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -158,7 +158,7 @@ jobs:
           from pathlib import Path
           root = Path.cwd()
           previous = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-session.go'
-          source = subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/vendor/github.com/wignerStan/infra/go/network/openconnect/h3c/session.go?ref=01797c0002764c2daa91c4f2b30ea102856f9d8a', '--jq', '.content'])
+          source = subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/contents/vendor/github.com/wignerStan/infra/go/network/openconnect/h3c/session.go?ref=5d3880a6c202b5c3ff79e83416a513fcb48238bc', '--jq', '.content'])
           previous.write_bytes(base64.b64decode(source))
           module = root / 'vendor/github.com/sagernet/sing-openconnect'
           overlay = Path(os.environ['RUNNER_TEMP']) / 'previous-h3c-overlay.json'
@@ -166,11 +166,11 @@ jobs:
               str(root / 'vendor/github.com/wignerStan/infra/go/network/openconnect/h3c/session.go'): str(previous),
               str(module / 'h3c_test.go'): str(root / '.vendor-work/sing-openconnect/h3c_test.go'),
           }}))
-          result = subprocess.run(['go', 'test', '-mod=vendor', '-race', '-overlay=' + str(overlay), '-count=1', '-timeout=1m', '-run', '^TestH3CInvalidFrameRecovers$', 'github.com/sagernet/sing-openconnect'], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          result = subprocess.run(['go', 'test', '-mod=vendor', '-race', '-overlay=' + str(overlay), '-count=1', '-timeout=1m', '-run', '^TestH3CValidHeartbeatStaysConnected$', 'github.com/sagernet/sing-openconnect'], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           print(result.stdout)
-          if result.returncode == 0 or 'invalid frame stopped password recovery:' not in result.stdout:
-              raise SystemExit('deployed provider did not reproduce the framing regression')
-          print('Deployed provider stops after invalid frames; corrected provider reconnects and renews with the configured password.')
+          if result.returncode == 0 or 'valid heartbeat was rejected by codec:' not in result.stdout:
+              raise SystemExit('previous parser did not reproduce the valid-heartbeat codec regression')
+          print('Previous parser rejects a valid ACK; corrected codec sustains heartbeats and data on the same connection.')
           PY
       - name: Export generated product source
         if: always()

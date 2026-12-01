@@ -1175,7 +1175,7 @@ github.com/vishvananda/netlink/nl
 # github.com/vishvananda/netns v0.0.5
 ## explicit; go 1.17
 github.com/vishvananda/netns
-# github.com/wignerStan/infra/go v0.0.0-20261130234026-f31710120448
+# github.com/wignerStan/infra/go v0.0.0-20261201011411-dba5ff937b7f
 ## explicit; go 1.26.6
 github.com/wignerStan/infra/go/network/openconnect/h3c
 # github.com/x448/float16 v0.8.4

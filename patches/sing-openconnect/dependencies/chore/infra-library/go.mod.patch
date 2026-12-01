@@ -1,5 +1,5 @@
 diff --git a/go.mod b/go.mod
-index 60c2b1559ea581b8ced10a1c8187a2615f3ea98f..0f228aee5b90aa9da08a9d1098e54d0d81e7f677 100644
+index 60c2b1559ea581b8ced10a1c8187a2615f3ea98f..3f4382495bc73a0788012076e3a9409b4c9ca6e9 100644
 --- a/go.mod
 +++ b/go.mod
 @@ -1,22 +1,31 @@
@@ -20,7 +20,7 @@ index 60c2b1559ea581b8ced10a1c8187a2615f3ea98f..0f228aee5b90aa9da08a9d1098e54d0d
 -	github.com/smallstep/pkcs7 v0.1.1
 +	github.com/sagernet/sing v0.9.0-beta.4
 +	github.com/smallstep/pkcs7 v0.2.1
-+	github.com/wignerStan/infra/go v0.0.0-20261130234026-f31710120448
++	github.com/wignerStan/infra/go v0.0.0-20261201011411-dba5ff937b7f
  	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
 -	golang.org/x/crypto v0.48.0
 -	golang.org/x/net v0.49.0
