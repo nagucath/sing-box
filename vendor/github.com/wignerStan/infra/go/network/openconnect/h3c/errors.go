@@ -8,6 +8,7 @@ var (
 	ErrDataChannelNotReady  = errors.New("H3C data channel is not ready")
 	ErrAuthenticationFailed = errors.New("H3C authentication failed")
 	ErrProtocolNotSupported = errors.New("H3C protocol behavior is not supported")
+	ErrInvalidFrame         = errors.New("H3C packet stream is invalid")
 	ErrConfiguration        = errors.New("H3C tunnel configuration is invalid")
 )
 

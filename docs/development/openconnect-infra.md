@@ -3,8 +3,8 @@
 The H3C protocol belongs to
 `github.com/wignerStan/infra/go/network/openconnect/h3c`.
 Sing-box consumes infra's root Go module `github.com/wignerStan/infra/go` at
-`v0.0.0-20261130081520-76edc3508a61`, from infra commit
-`76edc3508a61e43e4640af6ef9233b9d65cf1b65`. The provider is based on accepted
+`v0.0.0-20261130234026-f31710120448`, from infra commit
+`f31710120448957e0a250504a24d014fb95d91fd`. The provider is based on accepted
 `develop` commit `be3f7bae9efc488e8e6801e882b70a6038d1d359`; it does not add a
 nested OpenConnect module or merge the obsolete extraction branch.
 The module and its checksums are normal Go dependency authority.
@@ -19,6 +19,14 @@ Expired cookies rejected with HTTP401,403 or H3C536 trigger the existing
 supervisor's password reauthentication path. A rejected password remains
 terminal. Native TLS fixtures require a new cookie and packet exchange after
 expiry; live verification uses the gateway's actual536 response.
+
+Malformed inbound frames and IPv4 packets return the provider's `ErrInvalidFrame`.
+The damaged stream is closed and the existing supervisor reconnects; a subsequent
+cookie rejection renews the session with the configured password. These packet
+errors must not map to terminal `ErrProtocolNotSupported`. Unsupported settings
+and rejected passwords retain their terminal behavior. Invalid-header diagnostics
+contain only the four framing bytes. Native TLS recovery tests also run against
+the deployed old parser to prove it stops permanently at the same boundary.
 
 `patches/sing-openconnect/apply_order.txt` owns the complete adapter patch order.
 Each semantic patch modifies one exact target. The package runner checks hashes,

@@ -1,9 +1,9 @@
 diff --git a/h3c_test.go b/h3c_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..22ed221af6f68eabcdb7de5cb1f016b0ae3aec50
+index 0000000000000000000000000000000000000000..a8c172b4199dcbbdf6f7f70068dbe1c845ffffa7
 --- /dev/null
 +++ b/h3c_test.go
-@@ -0,0 +1,334 @@
+@@ -0,0 +1,371 @@
 +package openconnect
 +
 +import (
@@ -139,6 +139,7 @@ index 0000000000000000000000000000000000000000..22ed221af6f68eabcdb7de5cb1f016b0
 +}
 +
 +type h3cRenewalGateway struct {
++	failureFrame                       []byte
 +	server                             *httptest.Server
 +	expire                             chan struct{}
 +	expired                            atomic.Bool
@@ -218,6 +219,10 @@ index 0000000000000000000000000000000000000000..22ed221af6f68eabcdb7de5cb1f016b0
 +					select {
 +					case <-g.expire:
 +						g.expired.Store(true)
++						if len(g.failureFrame) != 0 {
++							rw.Write(g.failureFrame)
++							rw.Flush()
++						}
 +					case <-ctx.Done():
 +					}
 +					return
@@ -261,6 +266,38 @@ index 0000000000000000000000000000000000000000..22ed221af6f68eabcdb7de5cb1f016b0
 +	echo, err := client.ReadDataPacket(ctx)
 +	if err != nil || !bytes.Equal(packet, echo) {
 +		t.Fatalf("renewed tunnel packet roundtrip failed: %v", err)
++	}
++}
++
++func TestH3CInvalidFrameRecovers(t *testing.T) {
++	for name, frame := range map[string][]byte{
++		"header": {2, 0, 0, 0},
++		"ipv4":   {1, 0, 0, 1, 0x45},
++	} {
++		t.Run(name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
++			gateway := newH3CRenewalGateway(t, ctx, 536, 2)
++			gateway.failureFrame = frame
++			client, ready := gateway.client(t, ctx, "")
++			select {
++			case <-ready:
++			case <-ctx.Done():
++				t.Fatal(ctx.Err())
++			}
++			h3cRenewalPacket(t, ctx, client, 1)
++			close(gateway.expire)
++			select {
++			case <-ready:
++			case <-ctx.Done():
++				t.Fatal("invalid frame stopped password recovery:", ctx.Err())
++			}
++			h3cRenewalPacket(t, ctx, client, 2)
++			client.Close()
++			if gateway.logins.Load() != 2 || gateway.rejected.Load() != 1 || gateway.tunnels.Load() != 2 {
++				t.Fatalf("recovery lifecycle: logins=%d rejected=%d tunnels=%d", gateway.logins.Load(), gateway.rejected.Load(), gateway.tunnels.Load())
++			}
++		})
 +	}
 +}
 +

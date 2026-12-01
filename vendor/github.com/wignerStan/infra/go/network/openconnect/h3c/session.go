@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -209,7 +210,9 @@ func (s *Session) receive(reader io.Reader) {
 		}
 		size := int(binary.BigEndian.Uint16(header[2:]))
 		if header[0] != 1 || header[1] != 0 {
-			s.Fail(E.Extend(ErrProtocolNotSupported, "invalid H3C frame"))
+			// Reject the damaged stream, not the configured protocol. A caller
+			// may reconnect; never try to resynchronize on untrusted packet bytes.
+			s.Fail(fmt.Errorf("%w: header %x", ErrInvalidFrame, header))
 			return
 		}
 		payload := make([]byte, size)
@@ -221,7 +224,7 @@ func (s *Session) receive(reader io.Reader) {
 			continue
 		}
 		if len(payload) < 20 || payload[0]>>4 != 4 || int(binary.BigEndian.Uint16(payload[2:4])) != len(payload) {
-			s.Fail(E.Extend(ErrProtocolNotSupported, "invalid H3C IPv4 packet"))
+			s.Fail(E.Extend(ErrInvalidFrame, "invalid H3C IPv4 packet"))
 			return
 		}
 		s.onPacket(s.ctx, payload)
