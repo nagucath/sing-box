@@ -411,8 +411,8 @@ github.com/vishvananda/netlink v1.3.1/go.mod h1:ARtKouGSTGchR8aMwmkzC0qiNPrrWO5J
 github.com/vishvananda/netns v0.0.0-20200728191858-db3c7e526aae/go.mod h1:DD4vA1DwXk04H54A1oHXtwZmA0grkVMdPxx/VGLCah0=
 github.com/vishvananda/netns v0.0.5 h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY=
 github.com/vishvananda/netns v0.0.5/go.mod h1:SpkAiCQRtJ6TvvxPnOSyH3BMl6unz3xZlaprSwhNNJM=
-github.com/wignerStan/infra/go v0.0.0-20261130234026-f31710120448 h1:6YpJvG69DSV9wzlhNQ20RbLaolfxRKSNCXi5+C8Dv/k=
-github.com/wignerStan/infra/go v0.0.0-20261130234026-f31710120448/go.mod h1:dLLu0D5e3VhmVTw09N3vBa+F90dTzmd/tToyliV7jmA=
+github.com/wignerStan/infra/go v0.0.0-20261201010824-d49a09b50249 h1:N3A5bVm2UomF0dE+B75dY5mTS3bQgZUM5lx38ur0uRc=
+github.com/wignerStan/infra/go v0.0.0-20261201010824-d49a09b50249/go.mod h1:dLLu0D5e3VhmVTw09N3vBa+F90dTzmd/tToyliV7jmA=
 github.com/x448/float16 v0.8.4 h1:qLwI1I70+NjRFUR3zs1JPUCgaCXSh3SW62uAKT1mSBM=
 github.com/x448/float16 v0.8.4/go.mod h1:14CWIYCyZA/cWjXOioeEpHeN/83MdbZDRQHoFcYsOfg=
 github.com/xyproto/randomstring v1.2.0 h1:y7PXAEBM3XlwJjPG2JQg4voxBYZ4+hPgRdGKCfU8wik=

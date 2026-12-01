@@ -104,13 +104,13 @@
         {
           "order": 1,
           "path": "dependencies/chore/infra-library/go.mod.patch",
-          "sha256": "eab3df7439e5f9ce61d5da83ada5f6a03e6620743cb2a78c61c374cb68e9d59f",
+          "sha256": "766eb928adc132b75da534620cab21f018a890cb2089b3a72a50a8abd04c295f",
           "target": "go.mod"
         },
         {
           "order": 2,
           "path": "dependencies/chore/browser-transport/go.sum.patch",
-          "sha256": "fc97b63a3b28d9b0a5014ad5934f3b84114cc6ecc0bdddc3ed64a4d45d8eac98",
+          "sha256": "203319ffbece6c2a946c425fdd1a4d79775068d0a5cf862e3e9f96f7729fcb5f",
           "target": "go.sum"
         },
         {
@@ -122,19 +122,19 @@
         {
           "order": 4,
           "path": "h3c/test/native-tls-session/h3c_test.go.patch",
-          "sha256": "2b25ef0af4db15cc793cdec3edc4f161273bad0697bcef164eff3a94a2a5b1c8",
+          "sha256": "9db822a6a210600876825d8199b570600a010ad863b8da51e998a5e5a846e2d7",
           "target": "h3c_test.go"
         }
       ],
       "path": ".vendor-work/sing-openconnect",
-      "result_sha256": "6c7dbe5788a8d0d5ed32756ca074e3163cfd8ea4be8feb760ae7eeedf9cefe43",
+      "result_sha256": "9c11350c8cccab89ee0c84e09097156bb7beeb9f64f968fb484b4a494830df94",
       "sum": "h1:gAt6mkxVJW9pgE9kNk/IvJRCLccDWQ1rTuZPSxnex4s=",
       "upstream_commit": "31db24231febde30a249e95034d6a3ddf9520b78",
       "version": "v0.1.1-0.20261119021124-31db24231feb"
     }
   ],
   "projection": {
-    "entries": 9578,
+    "entries": 9580,
     "excluded_repository_metadata": [
       {
         "kind": "file",
@@ -756,9 +756,9 @@
       }
     ],
     "format": "go-mod-vendor",
-    "modules_txt_sha256": "7c24cb16dcd984fdbf41e9371ecaf5d86b3ab9603a42256daefdd553086ce0a1",
+    "modules_txt_sha256": "0f860fa32bdc92cbe2259704156d211b431fa3e98d1cb1a3aa0d1b3430897fb5",
     "path": "vendor",
-    "tree_sha256": "c903e7128658a783592db0ac87557ac0f1b0f7f0fea0713b72b6094af98dfe29"
+    "tree_sha256": "419a1d07e5bb881601e8ca89d113af8d84e5649850d3ac3ce34855ca5e692acc"
   },
   "schema_version": "sing-box-vendor-lock/v2"
 }

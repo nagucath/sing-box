@@ -4,8 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/binary"
-	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -37,6 +35,9 @@ type Session struct {
 	done          chan error
 	readDone      chan struct{}
 	stopOnce      sync.Once
+	heartbeatDone chan struct{}
+	heartbeatInterval time.Duration
+	heartbeatMisses atomic.Int32
 }
 
 // NewSession binds authenticated state to packet and ready callbacks.
@@ -128,6 +129,14 @@ func (s *Session) Start() error {
 	if err != nil {
 		return fail(markTerminal(err))
 	}
+	interval := 30 * time.Second
+	if raw := response.Header.Get("KEEPALIVETIME"); raw != "" {
+		seconds, parseErr := strconv.Atoi(strings.TrimSpace(raw))
+		if parseErr != nil || seconds < 1 || seconds > 86400 {
+			return fail(markTerminal(E.Extend(ErrConfiguration, "invalid H3C keepalive interval")))
+		}
+		interval = time.Duration(seconds) * time.Second
+	}
 	if err = conn.SetDeadline(time.Time{}); err != nil {
 		return fail(err)
 	}
@@ -137,12 +146,15 @@ func (s *Session) Start() error {
 		return fail(ErrClosed)
 	}
 	s.configuration = configuration
+	s.heartbeatInterval = interval
+	s.heartbeatDone = make(chan struct{})
 	s.ready.Store(true)
 	s.mu.Unlock()
 	if s.onReady != nil {
 		s.onReady()
 	}
 	go s.receive(reader)
+	go s.heartbeat()
 	go func() {
 		select {
 		case <-s.ctx.Done():
@@ -203,61 +215,77 @@ func parseH3CConfiguration(headers http.Header, mtu uint32) (Configuration, erro
 func (s *Session) receive(reader io.Reader) {
 	defer s.endRead()
 	for {
-		var header [4]byte
-		if _, err := io.ReadFull(reader, header[:]); err != nil {
+		frame, err := readH3CFrame(reader)
+		if err != nil {
 			s.Fail(err)
 			return
 		}
-		size := int(binary.BigEndian.Uint16(header[2:]))
-		if header[0] != 1 || header[1] != 0 {
-			// Reject the damaged stream, not the configured protocol. A caller
-			// may reconnect; never try to resynchronize on untrusted packet bytes.
-			s.Fail(fmt.Errorf("%w: header %x", ErrInvalidFrame, header))
-			return
+		s.heartbeatMisses.Store(0)
+		switch frame.kind {
+		case h3cHeartbeat:
+			if len(frame.payload) != 0 || (frame.subtype != h3cHeartbeatRequest && frame.subtype != h3cHeartbeatResponse) {
+				s.Fail(E.Extend(ErrInvalidFrame, "invalid H3C heartbeat"))
+				return
+			}
+			if frame.subtype == h3cHeartbeatRequest {
+				if err = s.writeFrame(h3cHeartbeat, h3cHeartbeatResponse, nil); err != nil { s.Fail(err); return }
+			}
+		case h3cData:
+			if frame.subtype != 0 || !validH3CIPv4(frame.payload) {
+				s.Fail(E.Extend(ErrInvalidFrame, "invalid H3C IPv4 data frame"))
+				return
+			}
+			s.onPacket(s.ctx, frame.payload)
+		default:
+			// Consume complete frames before dispatch. Unknown control messages
+			// must not shift the boundary of the following IP packet.
+			if frame.kind == 4 {
+				s.Fail(markTerminal(E.Extend(ErrAuthenticationFailed, "gateway forced H3C logout")))
+				return
+			}
+			if frame.kind == 3 && frame.subtype == 2 {
+				s.Fail(E.Extend(ErrInvalidFrame, "H3C network configuration changed; reopen the tunnel"))
+				return
+			}
 		}
-		payload := make([]byte, size)
-		if _, err := io.ReadFull(reader, payload); err != nil {
-			s.Fail(err)
-			return
-		}
-		if len(payload) == 0 || payload[0] == 2 {
-			continue
-		}
-		if len(payload) < 20 || payload[0]>>4 != 4 || int(binary.BigEndian.Uint16(payload[2:4])) != len(payload) {
-			s.Fail(E.Extend(ErrInvalidFrame, "invalid H3C IPv4 packet"))
-			return
-		}
-		s.onPacket(s.ctx, payload)
 	}
+}
+
+func (s *Session) heartbeat() {
+	defer close(s.heartbeatDone)
+	ticker := time.NewTicker(s.heartbeatInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-s.ctx.Done(): return
+		case <-ticker.C:
+			if s.heartbeatMisses.Add(1) > 5 { s.Fail(ErrHeartbeatTimeout); return }
+			if err := s.writeFrame(h3cHeartbeat, h3cHeartbeatRequest, nil); err != nil { s.Fail(err); return }
+		}
+	}
+}
+
+func (s *Session) writeFrame(kind, subtype byte, payload []byte) error {
+	s.write.Lock()
+	defer s.write.Unlock()
+	if !s.ready.Load() { return ErrDataChannelNotReady }
+	if err := s.conn.SetWriteDeadline(time.Now().Add(20 * time.Second)); err != nil { return err }
+	err := writeH3CFrame(s.conn, kind, subtype, payload)
+	clearErr := s.conn.SetWriteDeadline(time.Time{})
+	if err != nil { return err }
+	return clearErr
 }
 
 // WritePackets writes IPv4 packets without retaining or modifying caller bytes.
 func (s *Session) WritePackets(packets [][]byte) error {
-	s.write.Lock()
-	defer s.write.Unlock()
 	if !s.ready.Load() {
 		return ErrDataChannelNotReady
 	}
 	for _, packet := range packets {
-		payload := packet
-		if len(payload) < 20 || len(payload) > int(s.configuration.MTU) || payload[0]>>4 != 4 || int(binary.BigEndian.Uint16(payload[2:4])) != len(payload) {
+		if len(packet) > int(s.configuration.MTU) || !validH3CIPv4(packet) {
 			return E.Extend(ErrProtocolNotSupported, "invalid outbound H3C IPv4 packet")
 		}
-		frame := make([]byte, 4+len(payload))
-		frame[0] = 1
-		binary.BigEndian.PutUint16(frame[2:], uint16(len(payload)))
-		copy(frame[4:], payload)
-		for len(frame) > 0 {
-			n, err := s.conn.Write(frame)
-			if err != nil {
-				s.Fail(err)
-				return err
-			}
-			if n == 0 {
-				return io.ErrShortWrite
-			}
-			frame = frame[n:]
-		}
+		if err := s.writeFrame(h3cData, 0, packet); err != nil { s.Fail(err); return err }
 	}
 	return nil
 }
@@ -286,6 +314,10 @@ func (s *Session) Close() error {
 	}
 	s.Fail(ErrClosed)
 	<-s.readDone
+	s.mu.Lock()
+	heartbeatDone := s.heartbeatDone
+	s.mu.Unlock()
+	if heartbeatDone != nil { <-heartbeatDone }
 	return nil
 }
 func (s *Session) Done() <-chan error { return s.done }
