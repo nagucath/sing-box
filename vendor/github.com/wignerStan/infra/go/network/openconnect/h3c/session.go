@@ -19,25 +19,25 @@ import (
 )
 
 type Session struct {
-	readDoneOnce  sync.Once
-	starting      bool
-	client        *Client
-	onPacket      func(context.Context, []byte)
-	onReady       func()
-	state         *Authentication
-	ctx           context.Context
-	cancel        context.CancelFunc
-	mu, write     sync.Mutex
-	conn          net.Conn
-	configuration Configuration
-	ready         atomic.Bool
-	closed        bool
-	done          chan error
-	readDone      chan struct{}
-	stopOnce      sync.Once
-	heartbeatDone chan struct{}
+	readDoneOnce      sync.Once
+	starting          bool
+	client            *Client
+	onPacket          func(context.Context, []byte)
+	onReady           func()
+	state             *Authentication
+	ctx               context.Context
+	cancel            context.CancelFunc
+	mu, write         sync.Mutex
+	conn              net.Conn
+	configuration     Configuration
+	ready             atomic.Bool
+	closed            bool
+	done              chan error
+	readDone          chan struct{}
+	stopOnce          sync.Once
+	heartbeatDone     chan struct{}
 	heartbeatInterval time.Duration
-	heartbeatMisses atomic.Int32
+	heartbeatMisses   atomic.Int32
 }
 
 // NewSession binds authenticated state to packet and ready callbacks.
@@ -228,7 +228,10 @@ func (s *Session) receive(reader io.Reader) {
 				return
 			}
 			if frame.subtype == h3cHeartbeatRequest {
-				if err = s.writeFrame(h3cHeartbeat, h3cHeartbeatResponse, nil); err != nil { s.Fail(err); return }
+				if err = s.writeFrame(h3cHeartbeat, h3cHeartbeatResponse, nil); err != nil {
+					s.Fail(err)
+					return
+				}
 			}
 		case h3cData:
 			if frame.subtype != 0 || !validH3CIPv4(frame.payload) {
@@ -257,10 +260,17 @@ func (s *Session) heartbeat() {
 	defer ticker.Stop()
 	for {
 		select {
-		case <-s.ctx.Done(): return
+		case <-s.ctx.Done():
+			return
 		case <-ticker.C:
-			if s.heartbeatMisses.Add(1) > 5 { s.Fail(ErrHeartbeatTimeout); return }
-			if err := s.writeFrame(h3cHeartbeat, h3cHeartbeatRequest, nil); err != nil { s.Fail(err); return }
+			if s.heartbeatMisses.Add(1) > 5 {
+				s.Fail(ErrHeartbeatTimeout)
+				return
+			}
+			if err := s.writeFrame(h3cHeartbeat, h3cHeartbeatRequest, nil); err != nil {
+				s.Fail(err)
+				return
+			}
 		}
 	}
 }
@@ -268,11 +278,17 @@ func (s *Session) heartbeat() {
 func (s *Session) writeFrame(kind, subtype byte, payload []byte) error {
 	s.write.Lock()
 	defer s.write.Unlock()
-	if !s.ready.Load() { return ErrDataChannelNotReady }
-	if err := s.conn.SetWriteDeadline(time.Now().Add(20 * time.Second)); err != nil { return err }
+	if !s.ready.Load() {
+		return ErrDataChannelNotReady
+	}
+	if err := s.conn.SetWriteDeadline(time.Now().Add(20 * time.Second)); err != nil {
+		return err
+	}
 	err := writeH3CFrame(s.conn, kind, subtype, payload)
 	clearErr := s.conn.SetWriteDeadline(time.Time{})
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return clearErr
 }
 
@@ -285,7 +301,10 @@ func (s *Session) WritePackets(packets [][]byte) error {
 		if len(packet) > int(s.configuration.MTU) || !validH3CIPv4(packet) {
 			return E.Extend(ErrProtocolNotSupported, "invalid outbound H3C IPv4 packet")
 		}
-		if err := s.writeFrame(h3cData, 0, packet); err != nil { s.Fail(err); return err }
+		if err := s.writeFrame(h3cData, 0, packet); err != nil {
+			s.Fail(err)
+			return err
+		}
 	}
 	return nil
 }
@@ -317,7 +336,9 @@ func (s *Session) Close() error {
 	s.mu.Lock()
 	heartbeatDone := s.heartbeatDone
 	s.mu.Unlock()
-	if heartbeatDone != nil { <-heartbeatDone }
+	if heartbeatDone != nil {
+		<-heartbeatDone
+	}
 	return nil
 }
 func (s *Session) Done() <-chan error { return s.done }

@@ -3,8 +3,8 @@
 The H3C protocol belongs to
 `github.com/wignerStan/infra/go/network/openconnect/h3c`.
 Sing-box consumes infra's root Go module `github.com/wignerStan/infra/go` at
-`v0.0.0-20261130234026-f31710120448`, from infra commit
-`f31710120448957e0a250504a24d014fb95d91fd`. The provider is based on accepted
+`v0.0.0-20261201011411-dba5ff937b7f`, from infra commit
+`dba5ff937b7f13584946b504fe6f28ea88860909`. The provider is based on accepted
 `develop` commit `be3f7bae9efc488e8e6801e882b70a6038d1d359`; it does not add a
 nested OpenConnect module or merge the obsolete extraction branch.
 The module and its checksums are normal Go dependency authority.
@@ -27,6 +27,16 @@ errors must not map to terminal `ErrProtocolNotSupported`. Unsupported settings
 and rejected passwords retain their terminal behavior. Invalid-header diagnostics
 contain only the four framing bytes. Native TLS recovery tests also run against
 the deployed old parser to prove it stops permanently at the same boundary.
+
+The wire codec handles type/subtype separately from BE16 payload length. Live
+gateway evidence shows `02 01 00 00` requests and `02 02 00 00` ACKs; neither is
+an IPv4 frame. The provider sends periodic KEEPALIVETIME probes, accepts ACKs
+without reconnecting, serializes heartbeat/data writes and rejects malformed IP
+header lengths. Its native TLS tests cover split/coalesced control/data bytes,
+short writes and missing-ACK shutdown. The consumer's
+`TestH3CValidHeartbeatStaysConnected` requires repeated probes and a packet
+roundtrip on one connection; the same test fails with the previous parser,
+including the previous retry-only fix. See the provider's `CODEC.md`.
 
 `patches/sing-openconnect/apply_order.txt` owns the complete adapter patch order.
 Each semantic patch modifies one exact target. The package runner checks hashes,

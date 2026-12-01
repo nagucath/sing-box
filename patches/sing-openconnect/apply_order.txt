@@ -1,4 +1,4 @@
-1 dependencies/chore/infra-library/go.mod.patch 766eb928adc132b75da534620cab21f018a890cb2089b3a72a50a8abd04c295f
-2 dependencies/chore/browser-transport/go.sum.patch 203319ffbece6c2a946c425fdd1a4d79775068d0a5cf862e3e9f96f7729fcb5f
+1 dependencies/chore/infra-library/go.mod.patch 2ca55c72d05cb32caa634f9d5604890303176938c8ba79f4044ba82d1b6dc327
+2 dependencies/chore/browser-transport/go.sum.patch e688802a92544a64be6559bcb0288d039876103c0c349c3e961c2e1041685d4e
 3 h3c/hook/infra-client/h3c_auth.go.patch 585fe3c8998dc2d4076366c5b57d27557e83c01a121f1f0203a1cb73f31b7f1c
 4 h3c/test/native-tls-session/h3c_test.go.patch 9db822a6a210600876825d8199b570600a010ad863b8da51e998a5e5a846e2d7
