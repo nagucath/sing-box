@@ -3,7 +3,7 @@
     {
       "module": "github.com/daeuniverse/dae/ebpfinbound",
       "name": "dae-ebpfinbound",
-      "result_tree": "32458407a787480703aeb5df029bf6166f979c39",
+      "result_tree": "767d8a561130f4605174c0c2e00dcea1d6fb2d03",
       "source_commit": "e35410568009a7e1b49090aaba265c9992fc6b46"
     },
     {
@@ -676,7 +676,7 @@
     "format": "go-mod-vendor",
     "modules_txt_sha256": "6dd899caf58e3f52e0ebb1846dc7d350f69cf7e3b3e450e0383efa4d2704d4da",
     "path": "vendor",
-    "tree_sha256": "19ccf2145ca4c0cc41419f6ee35d18c2be911697970aa5e71b940b86f7433724"
+    "tree_sha256": "07bee6a141c518710856cd571a4df923118d935e1a05fd4320e2ddd416a6867f"
   },
   "schema_version": "sing-box-vendor-manifest/v2"
 }
