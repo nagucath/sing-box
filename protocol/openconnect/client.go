@@ -114,11 +114,11 @@ func NewEndpoint(ctx context.Context, router adapter.Router, logger log.ContextL
 			system:  options.System,
 			network: service.FromContext[adapter.NetworkManager](ctx),
 		},
-		loopContext:     loopContext,
-		cancelLoop:      cancelLoop,
-		dnsRouter:       service.FromContext[adapter.DNSRouter](ctx),
-		statusUpdated:   make(chan struct{}),
-		onDemand:        options.OnDemand,
+		loopContext:   loopContext,
+		cancelLoop:    cancelLoop,
+		dnsRouter:     service.FromContext[adapter.DNSRouter](ctx),
+		statusUpdated: make(chan struct{}),
+		onDemand:      options.OnDemand,
 	}
 	openConnectEndpoint.state.Store(new(clientState))
 	success := false

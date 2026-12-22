@@ -1,5 +1,5 @@
 {
-  "authority": "wignerStan/sing-box",
+  "authority": "nagucath/sing-box",
   "components": [
     {
       "generation_input": {
@@ -76,28 +76,18 @@
         "path": ".vendor-work/tailscale",
         "tracked": false
       },
-      "module": "github.com/sagernet/tailscale",
+      "module": "github.com/sagernet/sing-tailscale",
       "name": "tailscale",
       "patches": [
         {
           "order": 1,
-          "path": "patches/tailscale/0001-pure-system-dataplane.patch",
-          "sha256": "14343655764b88bffaf6f45d3591702f6d013c989e489135fcca6c55dd987554"
-        },
-        {
-          "order": 2,
-          "path": "patches/tailscale/0002-cgnat-direct-udp.patch",
-          "sha256": "b7d5d4b0077033e0e4b8bddccac18886bd50afa27a4aff6fda148fbdf158dc37"
-        },
-        {
-          "order": 3,
-          "path": "patches/tailscale/0003-udp-bind-recovery.patch",
-          "sha256": "4119a7fb58b3454dfb413c4f397e5f62d9a51389b56897b87dc60416d5133cf1"
+          "path": "patches/tailscale/0001-underlay-discovery-and-recovery.patch",
+          "sha256": "65c24f92bda5cdea61c70577733cc7572197a02ed336848d2da3d4b1906cb8e7"
         }
       ],
-      "result_tree": "ec6bf4840618bb6d6efef3dffdbf5d76875cd38c",
+      "result_tree": "b4d7f6e6ba299ab3ca88ae986aa77a54216a554b",
       "source": {
-        "commit": "670967df7dbf74036e4fd354f1b803ff194b4723",
+        "commit": "062206fc4668902ae35a30cce2528d5ff2ed0e56",
         "path": "third_party/tailscale"
       }
     }
@@ -139,19 +129,13 @@
     }
   ],
   "projection": {
-    "entries": 9580,
+    "entries": 8045,
     "excluded_repository_metadata": [
       {
         "kind": "file",
         "path": "filippo.io/age/.gitattributes",
         "sha256": "9d46932c76b3d564d92017e1f00825385e4de59579b61b4f64351c145b1e6427",
         "size": 39
-      },
-      {
-        "kind": "file",
-        "path": "github.com/akutz/memconn/.gitignore",
-        "sha256": "4eb4c825cb3d222f9338b8bde18caa680fb70154722b2ba17e505646459eddbf",
-        "size": 5920
       },
       {
         "kind": "file",
@@ -170,18 +154,6 @@
         "path": "github.com/anmitsu/go-shlex/.gitignore",
         "sha256": "7b10ab101bb48cb4552b6b878c16332632b5d234513b058b80985a816c7e9aa2",
         "size": 11
-      },
-      {
-        "kind": "file",
-        "path": "github.com/anthropics/anthropic-sdk-go/.gitignore",
-        "sha256": "7b4014f24344b391082b1c469d6b582c304207b5f27dfe91b0f87001c63fcf4b",
-        "size": 49
-      },
-      {
-        "kind": "file",
-        "path": "github.com/axiomhq/hyperloglog/.gitignore",
-        "sha256": "faa0fc14baa7576a1cd78f4c460ef132df91d00038a5edbf1315ddc9156df8ee",
-        "size": 275
       },
       {
         "kind": "file",
@@ -317,12 +289,6 @@
       },
       {
         "kind": "file",
-        "path": "github.com/keybase/go-keychain/.gitignore",
-        "sha256": "3f8c9c780e1830278b69526668db967860605522e3e6e23a12b2217cb30946df",
-        "size": 274
-      },
-      {
-        "kind": "file",
         "path": "github.com/klauspost/compress/.gitattributes",
         "sha256": "abf43045649ab5cad438aa0fa217ae2407d8703671c389a3b00d68b4ba5eab19",
         "size": 43
@@ -389,18 +355,6 @@
       },
       {
         "kind": "file",
-        "path": "github.com/mitchellh/go-ps/.gitignore",
-        "sha256": "d97c263d44a33954979f9582146bf8d4cc1d9bf9959a9059aeb58afd01bebaea",
-        "size": 10
-      },
-      {
-        "kind": "file",
-        "path": "github.com/openai/openai-go/v3/.gitignore",
-        "sha256": "7b4014f24344b391082b1c469d6b582c304207b5f27dfe91b0f87001c63fcf4b",
-        "size": 49
-      },
-      {
-        "kind": "file",
         "path": "github.com/oschwald/maxminddb-golang/.gitignore",
         "sha256": "23b7a7ea6eb5209f67453fa6c5c67a13c00c037175d793efc7df2bcf64e2c104",
         "size": 27
@@ -431,12 +385,6 @@
       },
       {
         "kind": "file",
-        "path": "github.com/pires/go-proxyproto/.gitignore",
-        "sha256": "30a5fa66b97f9b4902a40be9797666c5fa1e67d8aae42319c7acd1bd1095230b",
-        "size": 111
-      },
-      {
-        "kind": "file",
         "path": "github.com/pkg/sftp/.gitignore",
         "sha256": "a4385e1f49654b27182544131b4c863b3576195a07511de5dc5881d01d59cbcd",
         "size": 123
@@ -458,12 +406,6 @@
         "path": "github.com/quic-go/quic-go/.gitignore",
         "sha256": "c53c04b373edae60b71174af3c391dd98e846e302276313da44c3265ed35c292",
         "size": 237
-      },
-      {
-        "kind": "file",
-        "path": "github.com/safchain/ethtool/.gitignore",
-        "sha256": "e130fef5cc25d3ae99ba720506774fbeef790ed3e7268f24f663579d4b0f3bef",
-        "size": 320
       },
       {
         "kind": "file",
@@ -503,18 +445,6 @@
       },
       {
         "kind": "file",
-        "path": "github.com/sagernet/gomobile/.gitattributes",
-        "sha256": "f01a52100b87112941cedcd5cd60a7146c104fc7971c3efa3f13ea0d3fd3d725",
-        "size": 345
-      },
-      {
-        "kind": "file",
-        "path": "github.com/sagernet/gomobile/.gitignore",
-        "sha256": "5f3de5031abe8212c0bc8870235916a2db9b39175c872c44e92aa7573838a855",
-        "size": 505
-      },
-      {
-        "kind": "file",
         "path": "github.com/sagernet/netlink/.gitignore",
         "sha256": "0a44bd2b8e7c35cfad385b8f440c3ec6ebcf8bd10248cf5925d2ceacc92f8078",
         "size": 7
@@ -542,6 +472,12 @@
         "path": "github.com/sagernet/sing-cloudflared/.gitignore",
         "sha256": "ae739f38b4e74468633c3709d9ffd2f003acc0aeac5da5ca52d0c5a32afae437",
         "size": 48
+      },
+      {
+        "kind": "file",
+        "path": "github.com/sagernet/sing-ikev2/.gitignore",
+        "sha256": "2cfaf9fde7a45b714dcd368b2645afb6e290591e36c6dbce4bbaf72afb753b47",
+        "size": 58
       },
       {
         "kind": "file",
@@ -593,6 +529,18 @@
       },
       {
         "kind": "file",
+        "path": "github.com/sagernet/sing-sstp/.gitignore",
+        "sha256": "2cfaf9fde7a45b714dcd368b2645afb6e290591e36c6dbce4bbaf72afb753b47",
+        "size": 58
+      },
+      {
+        "kind": "file",
+        "path": "github.com/sagernet/sing-tailscale/.gitignore",
+        "sha256": "2cfaf9fde7a45b714dcd368b2645afb6e290591e36c6dbce4bbaf72afb753b47",
+        "size": 58
+      },
+      {
+        "kind": "file",
         "path": "github.com/sagernet/sing-tun/.gitignore",
         "sha256": "fec91a027292261d57e7ba002fa1237f3c7c78e67f76d2c7772fba482991a924",
         "size": 74
@@ -617,33 +565,15 @@
       },
       {
         "kind": "file",
+        "path": "github.com/sagernet/sing-wireguard/.gitignore",
+        "sha256": "2cfaf9fde7a45b714dcd368b2645afb6e290591e36c6dbce4bbaf72afb753b47",
+        "size": 58
+      },
+      {
+        "kind": "file",
         "path": "github.com/sagernet/smux/.gitignore",
         "sha256": "d351bc4532d30c1eb2d3982ac78ff97d11bd4948ca4cececc4f3b2079638eed3",
         "size": 284
-      },
-      {
-        "kind": "file",
-        "path": "github.com/sagernet/tailscale/.gitattributes",
-        "sha256": "d0e00f848993bec585f75b84aa4f583fc92155a4587f5616fb2040280b46606c",
-        "size": 1189
-      },
-      {
-        "kind": "file",
-        "path": "github.com/sagernet/tailscale/.gitignore",
-        "sha256": "d7e115fdb58eb567012908de642cabae7055c24c3b35b91945d029a578973f6d",
-        "size": 1079
-      },
-      {
-        "kind": "file",
-        "path": "github.com/sagernet/tailscale/logtail/.gitignore",
-        "sha256": "bb1d26cf210c18ac943f3cd61f3225d48bfd282f0af2e6c2b7c5fd299d9887bb",
-        "size": 105
-      },
-      {
-        "kind": "file",
-        "path": "github.com/sagernet/tailscale/version/.gitignore",
-        "sha256": "8ca33c3c43395e676ac94c2a25d07963bf4627c75377123324dde25c8333d2c9",
-        "size": 123
       },
       {
         "kind": "file",
@@ -680,18 +610,6 @@
         "path": "github.com/tailscale/go-winio/.gitignore",
         "sha256": "c6834ab5bda92e20e92e52599c953cd9d87a2fd54482d1ce27f73f53f8b9eb99",
         "size": 73
-      },
-      {
-        "kind": "file",
-        "path": "github.com/tailscale/netlink/.gitignore",
-        "sha256": "0a44bd2b8e7c35cfad385b8f440c3ec6ebcf8bd10248cf5925d2ceacc92f8078",
-        "size": 7
-      },
-      {
-        "kind": "file",
-        "path": "github.com/tailscale/web-client-prebuilt/.gitignore",
-        "sha256": "3cb44e3534ff1e0c7ff632c1be4d7ab8fd50c926788bde51f30f4b0f45520075",
-        "size": 4
       },
       {
         "kind": "file",
@@ -761,9 +679,9 @@
       }
     ],
     "format": "go-mod-vendor",
-    "modules_txt_sha256": "6dd899caf58e3f52e0ebb1846dc7d350f69cf7e3b3e450e0383efa4d2704d4da",
+    "modules_txt_sha256": "1d778dafa45d72a8e277049200dd2488cdeb1664b9e4a2c367f5765c3c1b769a",
     "path": "vendor",
-    "tree_sha256": "07bee6a141c518710856cd571a4df923118d935e1a05fd4320e2ddd416a6867f"
+    "tree_sha256": "8871c3166cbd5cf26eba7c502e4fd17bc396b7dbb1a1e10748ef75c9340078a9"
   },
   "schema_version": "sing-box-vendor-lock/v2"
 }

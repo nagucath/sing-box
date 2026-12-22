@@ -1,0 +1,1193 @@
+# filippo.io/age v1.3.1
+## explicit; go 1.24.0
+filippo.io/age
+filippo.io/age/internal/bech32
+filippo.io/age/internal/format
+filippo.io/age/internal/stream
+# filippo.io/bigmod v0.1.0
+## explicit; go 1.23
+filippo.io/bigmod
+# filippo.io/edwards25519 v1.2.0
+## explicit; go 1.24.0
+filippo.io/edwards25519
+filippo.io/edwards25519/field
+# filippo.io/hpke v0.4.0
+## explicit; go 1.24.0
+filippo.io/hpke
+filippo.io/hpke/crypto
+filippo.io/hpke/crypto/ecdh
+filippo.io/hpke/internal/byteorder
+# github.com/RyuaNerin/go-krypto v1.3.0
+## explicit; go 1.20
+github.com/RyuaNerin/go-krypto/aria
+github.com/RyuaNerin/go-krypto/internal/golang.org/x/sys/cpu
+github.com/RyuaNerin/go-krypto/internal/memory
+github.com/RyuaNerin/go-krypto/seed
+# github.com/ajg/form v1.5.1
+## explicit
+github.com/ajg/form
+# github.com/anchore/go-lzo v0.1.0
+## explicit; go 1.24.0
+github.com/anchore/go-lzo
+# github.com/andybalholm/brotli v1.2.2
+## explicit; go 1.22
+github.com/andybalholm/brotli
+github.com/andybalholm/brotli/flate
+github.com/andybalholm/brotli/matchfinder
+# github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be
+## explicit; go 1.13
+github.com/anmitsu/go-shlex
+# github.com/caddyserver/certmagic v0.25.3-0.20260421143802-60d9d8b415d6
+## explicit; go 1.24.0
+github.com/caddyserver/certmagic
+github.com/caddyserver/certmagic/internal/atomicfile
+# github.com/caddyserver/zerossl v0.1.5
+## explicit; go 1.21.0
+github.com/caddyserver/zerossl
+# github.com/cenkalti/backoff/v4 v4.3.0
+## explicit; go 1.18
+github.com/cenkalti/backoff/v4
+# github.com/cilium/ebpf v0.20.0
+## explicit; go 1.24.0
+github.com/cilium/ebpf
+github.com/cilium/ebpf/asm
+github.com/cilium/ebpf/btf
+github.com/cilium/ebpf/features
+github.com/cilium/ebpf/internal
+github.com/cilium/ebpf/internal/efw
+github.com/cilium/ebpf/internal/kallsyms
+github.com/cilium/ebpf/internal/kconfig
+github.com/cilium/ebpf/internal/linux
+github.com/cilium/ebpf/internal/platform
+github.com/cilium/ebpf/internal/sys
+github.com/cilium/ebpf/internal/sysenc
+github.com/cilium/ebpf/internal/testutils/testmain
+github.com/cilium/ebpf/internal/tracefs
+github.com/cilium/ebpf/internal/unix
+github.com/cilium/ebpf/link
+github.com/cilium/ebpf/rlimit
+# github.com/clipperhouse/uax29/v2 v2.2.0
+## explicit; go 1.18
+github.com/clipperhouse/uax29/v2/graphemes
+github.com/clipperhouse/uax29/v2/internal/iterators
+# github.com/coder/websocket v1.8.15
+## explicit; go 1.23
+github.com/coder/websocket
+github.com/coder/websocket/internal/bpool
+github.com/coder/websocket/internal/errd
+github.com/coder/websocket/internal/util
+github.com/coder/websocket/internal/wsjs
+# github.com/coreos/go-oidc/v3 v3.17.0
+## explicit; go 1.24.0
+github.com/coreos/go-oidc/v3/oidc
+# github.com/creack/pty v1.1.24
+## explicit; go 1.18
+github.com/creack/pty
+# github.com/cretz/bine v0.2.0
+## explicit; go 1.15
+github.com/cretz/bine/control
+github.com/cretz/bine/process
+github.com/cretz/bine/tor
+github.com/cretz/bine/torutil
+github.com/cretz/bine/torutil/ed25519
+github.com/cretz/bine/torutil/ed25519/internal/edwards25519
+# github.com/daeuniverse/dae/ebpfinbound v0.0.0-20260907212147-03db16e3d761 => ./.vendor-work/dae/ebpfinbound
+## explicit; go 1.24.0
+github.com/daeuniverse/dae/ebpfinbound
+# github.com/database64128/netx-go v0.1.1
+## explicit; go 1.23.0
+github.com/database64128/netx-go
+# github.com/database64128/tfo-go/v2 v2.4.2
+## explicit; go 1.26.0
+github.com/database64128/tfo-go/v2
+# github.com/dblohm7/wingoes v0.0.0-20260526185140-fb298caac7ca
+## explicit; go 1.25.0
+github.com/dblohm7/wingoes
+# github.com/dgrijalva/jwt-go/v4 v4.0.0-preview1
+## explicit; go 1.12
+github.com/dgrijalva/jwt-go/v4
+# github.com/dgryski/go-camellia v0.0.0-20191119043421-69a8a13fb23d
+## explicit
+github.com/dgryski/go-camellia
+# github.com/ebitengine/purego v0.11.3
+## explicit; go 1.25.0
+github.com/ebitengine/purego
+github.com/ebitengine/purego/internal/cgo
+github.com/ebitengine/purego/internal/fakecgo
+github.com/ebitengine/purego/internal/strings
+# github.com/florianl/go-nfqueue/v2 v2.1.0
+## explicit; go 1.24.0
+github.com/florianl/go-nfqueue/v2
+github.com/florianl/go-nfqueue/v2/internal/unix
+# github.com/flynn/noise v1.1.0
+## explicit; go 1.16
+github.com/flynn/noise
+# github.com/fsnotify/fsnotify v1.10.1
+## explicit; go 1.23
+github.com/fsnotify/fsnotify
+github.com/fsnotify/fsnotify/internal
+# github.com/fxamacker/cbor/v2 v2.9.3
+## explicit; go 1.20
+github.com/fxamacker/cbor/v2
+# github.com/gaissmai/bart v0.29.0
+## explicit; go 1.24.0
+github.com/gaissmai/bart
+github.com/gaissmai/bart/internal/allot
+github.com/gaissmai/bart/internal/art
+github.com/gaissmai/bart/internal/bitset
+github.com/gaissmai/bart/internal/lpm
+github.com/gaissmai/bart/internal/nodes
+github.com/gaissmai/bart/internal/sparse
+github.com/gaissmai/bart/internal/tests/golden
+github.com/gaissmai/bart/internal/tests/random
+github.com/gaissmai/bart/internal/value
+# github.com/go-chi/chi/v5 v5.2.5
+## explicit; go 1.22
+github.com/go-chi/chi/v5
+github.com/go-chi/chi/v5/middleware
+# github.com/go-chi/render v1.0.3
+## explicit; go 1.16
+github.com/go-chi/render
+# github.com/go-jose/go-jose/v4 v4.1.4
+## explicit; go 1.24.0
+github.com/go-jose/go-jose/v4
+github.com/go-jose/go-jose/v4/cipher
+github.com/go-jose/go-jose/v4/json
+# github.com/go-ole/go-ole v1.3.0
+## explicit; go 1.12
+github.com/go-ole/go-ole
+github.com/go-ole/go-ole/oleutil
+# github.com/gobwas/httphead v0.1.0
+## explicit; go 1.15
+github.com/gobwas/httphead
+# github.com/gobwas/pool v0.2.1
+## explicit
+github.com/gobwas/pool
+github.com/gobwas/pool/internal/pmath
+github.com/gobwas/pool/pbufio
+github.com/gobwas/pool/pbytes
+# github.com/godbus/dbus/v5 v5.2.2
+## explicit; go 1.20
+github.com/godbus/dbus/v5
+# github.com/gofrs/uuid/v5 v5.5.1
+## explicit; go 1.25
+github.com/gofrs/uuid/v5
+# github.com/google/btree v1.1.3
+## explicit; go 1.18
+github.com/google/btree
+# github.com/google/certificate-transparency-go v1.3.2
+## explicit; go 1.23.0
+github.com/google/certificate-transparency-go/asn1
+github.com/google/certificate-transparency-go/tls
+github.com/google/certificate-transparency-go/x509
+github.com/google/certificate-transparency-go/x509/pkix
+# github.com/google/go-cmp v0.7.0
+## explicit; go 1.21
+github.com/google/go-cmp/cmp
+github.com/google/go-cmp/cmp/internal/diff
+github.com/google/go-cmp/cmp/internal/flags
+github.com/google/go-cmp/cmp/internal/function
+github.com/google/go-cmp/cmp/internal/value
+# github.com/google/go-querystring v1.2.0
+## explicit; go 1.13
+github.com/google/go-querystring/query
+# github.com/google/gopacket v1.1.19
+## explicit; go 1.12
+github.com/google/gopacket/routing
+# github.com/google/uuid v1.6.0
+## explicit
+github.com/google/uuid
+# github.com/hashicorp/yamux v0.1.2
+## explicit; go 1.20
+github.com/hashicorp/yamux
+# github.com/hdevalence/ed25519consensus v0.2.0
+## explicit; go 1.19
+github.com/hdevalence/ed25519consensus
+# github.com/huin/goupnp v1.3.0
+## explicit; go 1.14
+github.com/huin/goupnp
+github.com/huin/goupnp/dcps/internetgateway1
+github.com/huin/goupnp/dcps/internetgateway2
+github.com/huin/goupnp/httpu
+github.com/huin/goupnp/scpd
+github.com/huin/goupnp/soap
+github.com/huin/goupnp/ssdp
+# github.com/icholy/digest v1.2.0
+## explicit; go 1.22
+github.com/icholy/digest
+github.com/icholy/digest/internal/param
+# github.com/imroc/req/v3 v3.61.0
+## explicit; go 1.25.0
+github.com/imroc/req/v3
+github.com/imroc/req/v3/http2
+github.com/imroc/req/v3/internal
+github.com/imroc/req/v3/internal/altsvcutil
+github.com/imroc/req/v3/internal/ascii
+github.com/imroc/req/v3/internal/bisect
+github.com/imroc/req/v3/internal/charsets
+github.com/imroc/req/v3/internal/common
+github.com/imroc/req/v3/internal/compress
+github.com/imroc/req/v3/internal/dump
+github.com/imroc/req/v3/internal/godebug
+github.com/imroc/req/v3/internal/godebugs
+github.com/imroc/req/v3/internal/header
+github.com/imroc/req/v3/internal/http2
+github.com/imroc/req/v3/internal/http3
+github.com/imroc/req/v3/internal/netutil
+github.com/imroc/req/v3/internal/socks
+github.com/imroc/req/v3/internal/transport
+github.com/imroc/req/v3/internal/util
+github.com/imroc/req/v3/pkg/altsvc
+github.com/imroc/req/v3/pkg/tls
+# github.com/inconshreveable/mousetrap v1.1.0
+## explicit; go 1.18
+github.com/inconshreveable/mousetrap
+# github.com/insomniacslk/dhcp v0.0.0-20260901064844-234b97448fae
+## explicit; go 1.25.0
+github.com/insomniacslk/dhcp/dhcpv4
+github.com/insomniacslk/dhcp/dhcpv6
+github.com/insomniacslk/dhcp/iana
+github.com/insomniacslk/dhcp/interfaces
+github.com/insomniacslk/dhcp/rfc1035label
+# github.com/jackpal/go-nat-pmp v1.0.2
+## explicit
+github.com/jackpal/go-nat-pmp
+# github.com/jsimonetti/rtnetlink v1.4.2
+## explicit; go 1.20
+github.com/jsimonetti/rtnetlink
+github.com/jsimonetti/rtnetlink/internal/unix
+# github.com/klauspost/compress v1.20.3
+## explicit; go 1.25
+github.com/klauspost/compress
+github.com/klauspost/compress/flate
+github.com/klauspost/compress/fse
+github.com/klauspost/compress/huff0
+github.com/klauspost/compress/internal/cpuinfo
+github.com/klauspost/compress/internal/le
+github.com/klauspost/compress/internal/regmask
+github.com/klauspost/compress/internal/snapref
+github.com/klauspost/compress/zstd
+github.com/klauspost/compress/zstd/internal/xxhash
+# github.com/klauspost/cpuid/v2 v2.3.0
+## explicit; go 1.22
+github.com/klauspost/cpuid/v2
+# github.com/koron/go-ssdp v0.0.4
+## explicit; go 1.19
+github.com/koron/go-ssdp
+github.com/koron/go-ssdp/internal/multicast
+github.com/koron/go-ssdp/internal/ssdplog
+# github.com/kr/fs v0.1.0
+## explicit
+github.com/kr/fs
+# github.com/libdns/acmedns v0.5.0
+## explicit; go 1.17
+github.com/libdns/acmedns
+# github.com/libdns/alidns v1.0.6
+## explicit; go 1.16
+github.com/libdns/alidns
+# github.com/libdns/cloudflare v0.2.2
+## explicit; go 1.18
+github.com/libdns/cloudflare
+# github.com/libdns/libdns v1.1.1
+## explicit; go 1.18
+github.com/libdns/libdns
+# github.com/libp2p/go-nat v1.0.1-0.20250821073202-01afc089f138
+## explicit; go 1.24
+github.com/libp2p/go-nat
+# github.com/libp2p/go-netroute v0.2.1
+## explicit; go 1.18
+github.com/libp2p/go-netroute
+# github.com/logrusorgru/aurora v2.0.3+incompatible
+## explicit
+github.com/logrusorgru/aurora
+# github.com/mattn/go-runewidth v0.0.27
+## explicit; go 1.23
+github.com/mattn/go-runewidth
+# github.com/mdlayher/netlink v1.11.2
+## explicit; go 1.25.0
+github.com/mdlayher/netlink
+github.com/mdlayher/netlink/nlenc
+github.com/mdlayher/netlink/nltest
+# github.com/mdlayher/socket v0.7.0
+## explicit; go 1.26.0
+github.com/mdlayher/socket
+# github.com/metacubex/utls v1.9.0-alpha.1
+## explicit; go 1.20
+github.com/metacubex/utls
+github.com/metacubex/utls/dicttls
+github.com/metacubex/utls/hkdf
+github.com/metacubex/utls/hpke
+github.com/metacubex/utls/internal/boring
+github.com/metacubex/utls/internal/byteorder
+github.com/metacubex/utls/internal/cpu
+github.com/metacubex/utls/internal/fips140tls
+github.com/metacubex/utls/internal/helper
+github.com/metacubex/utls/internal/hkdf
+github.com/metacubex/utls/internal/quicvarint
+github.com/metacubex/utls/internal/quicvarint/protocol
+github.com/metacubex/utls/internal/ratelimit
+github.com/metacubex/utls/internal/tls12
+github.com/metacubex/utls/internal/tls13
+github.com/metacubex/utls/mlkem
+# github.com/mholt/acmez/v3 v3.1.6
+## explicit; go 1.24.0
+github.com/mholt/acmez/v3
+github.com/mholt/acmez/v3/acme
+# github.com/miekg/dns v1.1.72
+## explicit; go 1.24.0
+github.com/miekg/dns
+# github.com/oschwald/maxminddb-golang v1.13.1
+## explicit; go 1.21
+github.com/oschwald/maxminddb-golang
+# github.com/philhofer/fwd v1.2.0
+## explicit; go 1.20
+# github.com/pierrec/lz4/v4 v4.1.28
+## explicit; go 1.17
+github.com/pierrec/lz4/v4
+github.com/pierrec/lz4/v4/internal/lz4block
+github.com/pierrec/lz4/v4/internal/lz4errors
+github.com/pierrec/lz4/v4/internal/lz4stream
+github.com/pierrec/lz4/v4/internal/xxh32
+# github.com/pion/dtls/v3 v3.1.5
+## explicit; go 1.24.0
+github.com/pion/dtls/v3
+github.com/pion/dtls/v3/internal/ciphersuite
+github.com/pion/dtls/v3/internal/ciphersuite/types
+github.com/pion/dtls/v3/internal/closer
+github.com/pion/dtls/v3/internal/net
+github.com/pion/dtls/v3/internal/net/udp
+github.com/pion/dtls/v3/internal/util
+github.com/pion/dtls/v3/pkg/crypto/ccm
+github.com/pion/dtls/v3/pkg/crypto/ciphersuite
+github.com/pion/dtls/v3/pkg/crypto/clientcertificate
+github.com/pion/dtls/v3/pkg/crypto/elliptic
+github.com/pion/dtls/v3/pkg/crypto/hash
+github.com/pion/dtls/v3/pkg/crypto/prf
+github.com/pion/dtls/v3/pkg/crypto/signature
+github.com/pion/dtls/v3/pkg/crypto/signaturehash
+github.com/pion/dtls/v3/pkg/net
+github.com/pion/dtls/v3/pkg/protocol
+github.com/pion/dtls/v3/pkg/protocol/alert
+github.com/pion/dtls/v3/pkg/protocol/extension
+github.com/pion/dtls/v3/pkg/protocol/handshake
+github.com/pion/dtls/v3/pkg/protocol/recordlayer
+# github.com/pion/logging v0.2.4
+## explicit; go 1.20
+github.com/pion/logging
+# github.com/pion/transport/v4 v4.0.2
+## explicit; go 1.24.0
+github.com/pion/transport/v4/deadline
+github.com/pion/transport/v4/netctx
+github.com/pion/transport/v4/replaydetector
+# github.com/pkg/sftp v1.13.10
+## explicit; go 1.23.0
+github.com/pkg/sftp
+github.com/pkg/sftp/internal/encoding/ssh/filexfer
+github.com/pkg/sftp/internal/encoding/ssh/filexfer/openssh
+# github.com/quic-go/qpack v0.6.0
+## explicit; go 1.24
+github.com/quic-go/qpack
+# github.com/quic-go/quic-go v0.64.1
+## explicit; go 1.26.0
+github.com/quic-go/quic-go
+github.com/quic-go/quic-go/http3/qlog
+github.com/quic-go/quic-go/internal/ackhandler
+github.com/quic-go/quic-go/internal/congestion
+github.com/quic-go/quic-go/internal/handshake
+github.com/quic-go/quic-go/internal/monotime
+github.com/quic-go/quic-go/internal/protocol
+github.com/quic-go/quic-go/internal/qerr
+github.com/quic-go/quic-go/internal/utils
+github.com/quic-go/quic-go/internal/utils/linkedlist
+github.com/quic-go/quic-go/internal/utils/minheap
+github.com/quic-go/quic-go/internal/utils/ringbuffer
+github.com/quic-go/quic-go/internal/wire
+github.com/quic-go/quic-go/qlog
+github.com/quic-go/quic-go/qlogwriter
+github.com/quic-go/quic-go/qlogwriter/jsontext
+github.com/quic-go/quic-go/quicvarint
+# github.com/refraction-networking/utls v1.8.2
+## explicit; go 1.24
+github.com/refraction-networking/utls
+github.com/refraction-networking/utls/dicttls
+github.com/refraction-networking/utls/internal/boring
+github.com/refraction-networking/utls/internal/byteorder
+github.com/refraction-networking/utls/internal/fips140tls
+github.com/refraction-networking/utls/internal/helper
+github.com/refraction-networking/utls/internal/hkdf
+github.com/refraction-networking/utls/internal/hpke
+github.com/refraction-networking/utls/internal/quicvarint
+github.com/refraction-networking/utls/internal/quicvarint/protocol
+github.com/refraction-networking/utls/internal/tls12
+github.com/refraction-networking/utls/internal/tls13
+# github.com/sagernet/asc-go v0.0.0-20260914163356-9e3d45a797c1
+## explicit; go 1.20
+github.com/sagernet/asc-go/asc
+# github.com/sagernet/bbolt v0.0.0-20261124060517-2ab7bd6d2bff
+## explicit; go 1.25.0
+github.com/sagernet/bbolt
+github.com/sagernet/bbolt/errors
+github.com/sagernet/bbolt/internal/common
+github.com/sagernet/bbolt/internal/freelist
+# github.com/sagernet/cors v1.2.1
+## explicit; go 1.14
+github.com/sagernet/cors
+# github.com/sagernet/cronet-go v0.0.0-20261219121230-29b0a1b87e3e
+## explicit; go 1.25.0
+github.com/sagernet/cronet-go
+github.com/sagernet/cronet-go/include
+github.com/sagernet/cronet-go/internal/cronet
+# github.com/sagernet/cronet-go/all v0.0.0-20261219121230-29b0a1b87e3e
+## explicit; go 1.25.0
+github.com/sagernet/cronet-go/all
+# github.com/sagernet/cronet-go/lib/android_386 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/android_386
+# github.com/sagernet/cronet-go/lib/android_amd64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/android_amd64
+# github.com/sagernet/cronet-go/lib/android_arm v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/android_arm
+# github.com/sagernet/cronet-go/lib/android_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/android_arm64
+# github.com/sagernet/cronet-go/lib/darwin_amd64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/darwin_amd64
+# github.com/sagernet/cronet-go/lib/darwin_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/darwin_arm64
+# github.com/sagernet/cronet-go/lib/ios_amd64_simulator v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/ios_amd64_simulator
+# github.com/sagernet/cronet-go/lib/ios_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/ios_arm64
+# github.com/sagernet/cronet-go/lib/ios_arm64_simulator v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/ios_arm64_simulator
+# github.com/sagernet/cronet-go/lib/linux_386 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_386
+# github.com/sagernet/cronet-go/lib/linux_386_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_386_musl
+# github.com/sagernet/cronet-go/lib/linux_amd64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_amd64
+# github.com/sagernet/cronet-go/lib/linux_amd64_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_amd64_musl
+# github.com/sagernet/cronet-go/lib/linux_arm v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_arm
+# github.com/sagernet/cronet-go/lib/linux_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_arm64
+# github.com/sagernet/cronet-go/lib/linux_arm64_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_arm64_musl
+# github.com/sagernet/cronet-go/lib/linux_arm_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_arm_musl
+# github.com/sagernet/cronet-go/lib/linux_loong64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_loong64
+# github.com/sagernet/cronet-go/lib/linux_loong64_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_loong64_musl
+# github.com/sagernet/cronet-go/lib/linux_mips64le v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_mips64le
+# github.com/sagernet/cronet-go/lib/linux_mipsle v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_mipsle
+# github.com/sagernet/cronet-go/lib/linux_mipsle_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_mipsle_musl
+# github.com/sagernet/cronet-go/lib/linux_riscv64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_riscv64
+# github.com/sagernet/cronet-go/lib/linux_riscv64_musl v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/linux_riscv64_musl
+# github.com/sagernet/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/tvos_amd64_simulator
+# github.com/sagernet/cronet-go/lib/tvos_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/tvos_arm64
+# github.com/sagernet/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/tvos_arm64_simulator
+# github.com/sagernet/cronet-go/lib/windows_amd64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/windows_amd64
+# github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261219120536-6931229edef8
+## explicit; go 1.20
+github.com/sagernet/cronet-go/lib/windows_arm64
+# github.com/sagernet/fswatch v0.1.3-0.20261206004412-0f3da2cc8c36
+## explicit; go 1.25.0
+github.com/sagernet/fswatch
+# github.com/sagernet/gliderssh v0.3.4-0.20261220033922-3c435f70482b
+## explicit; go 1.20
+github.com/sagernet/gliderssh
+# github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.1
+## explicit; go 1.25.0
+github.com/sagernet/gvisor/pkg/atomicbitops
+github.com/sagernet/gvisor/pkg/bits
+github.com/sagernet/gvisor/pkg/buffer
+github.com/sagernet/gvisor/pkg/context
+github.com/sagernet/gvisor/pkg/cpuid
+github.com/sagernet/gvisor/pkg/gohacks
+github.com/sagernet/gvisor/pkg/goid
+github.com/sagernet/gvisor/pkg/linewriter
+github.com/sagernet/gvisor/pkg/log
+github.com/sagernet/gvisor/pkg/rand
+github.com/sagernet/gvisor/pkg/rawfile
+github.com/sagernet/gvisor/pkg/refs
+github.com/sagernet/gvisor/pkg/sleep
+github.com/sagernet/gvisor/pkg/state
+github.com/sagernet/gvisor/pkg/state/wire
+github.com/sagernet/gvisor/pkg/sync
+github.com/sagernet/gvisor/pkg/sync/locking
+github.com/sagernet/gvisor/pkg/tcpip
+github.com/sagernet/gvisor/pkg/tcpip/adapters/gonet
+github.com/sagernet/gvisor/pkg/tcpip/checksum
+github.com/sagernet/gvisor/pkg/tcpip/hash/jenkins
+github.com/sagernet/gvisor/pkg/tcpip/header
+github.com/sagernet/gvisor/pkg/tcpip/header/parse
+github.com/sagernet/gvisor/pkg/tcpip/internal/tcp
+github.com/sagernet/gvisor/pkg/tcpip/link/channel
+github.com/sagernet/gvisor/pkg/tcpip/link/fdbased
+github.com/sagernet/gvisor/pkg/tcpip/link/qdisc
+github.com/sagernet/gvisor/pkg/tcpip/link/qdisc/fifo
+github.com/sagernet/gvisor/pkg/tcpip/link/stopfd
+github.com/sagernet/gvisor/pkg/tcpip/network/hash
+github.com/sagernet/gvisor/pkg/tcpip/network/internal/fragmentation
+github.com/sagernet/gvisor/pkg/tcpip/network/internal/ip
+github.com/sagernet/gvisor/pkg/tcpip/network/internal/multicast
+github.com/sagernet/gvisor/pkg/tcpip/network/ipv4
+github.com/sagernet/gvisor/pkg/tcpip/network/ipv6
+github.com/sagernet/gvisor/pkg/tcpip/ports
+github.com/sagernet/gvisor/pkg/tcpip/seqnum
+github.com/sagernet/gvisor/pkg/tcpip/stack
+github.com/sagernet/gvisor/pkg/tcpip/stack/gro
+github.com/sagernet/gvisor/pkg/tcpip/transport
+github.com/sagernet/gvisor/pkg/tcpip/transport/icmp
+github.com/sagernet/gvisor/pkg/tcpip/transport/internal/network
+github.com/sagernet/gvisor/pkg/tcpip/transport/internal/noop
+github.com/sagernet/gvisor/pkg/tcpip/transport/packet
+github.com/sagernet/gvisor/pkg/tcpip/transport/raw
+github.com/sagernet/gvisor/pkg/tcpip/transport/tcp
+github.com/sagernet/gvisor/pkg/tcpip/transport/tcpconntrack
+github.com/sagernet/gvisor/pkg/tcpip/transport/udp
+github.com/sagernet/gvisor/pkg/waiter
+# github.com/sagernet/netlink v0.0.0-20261125120807-b006b90aa077
+## explicit; go 1.18
+github.com/sagernet/netlink
+github.com/sagernet/netlink/nl
+# github.com/sagernet/nftables v0.3.0-mod.4.0.20261114074246-0b310c3e010b
+## explicit; go 1.21
+github.com/sagernet/nftables
+github.com/sagernet/nftables/alignedbuff
+github.com/sagernet/nftables/binaryutil
+github.com/sagernet/nftables/expr
+github.com/sagernet/nftables/internal/parseexprfunc
+github.com/sagernet/nftables/userdata
+github.com/sagernet/nftables/xt
+# github.com/sagernet/quic-go v0.66.0-sing-box-mod.1.0.20261130042949-65dfae751cb1
+## explicit; go 1.26.0
+github.com/sagernet/quic-go
+github.com/sagernet/quic-go/congestion
+github.com/sagernet/quic-go/http3
+github.com/sagernet/quic-go/http3/qlog
+github.com/sagernet/quic-go/internal/ackhandler
+github.com/sagernet/quic-go/internal/congestion
+github.com/sagernet/quic-go/internal/handshake
+github.com/sagernet/quic-go/internal/monotime
+github.com/sagernet/quic-go/internal/protocol
+github.com/sagernet/quic-go/internal/qerr
+github.com/sagernet/quic-go/internal/udp
+github.com/sagernet/quic-go/internal/utils
+github.com/sagernet/quic-go/internal/utils/linkedlist
+github.com/sagernet/quic-go/internal/utils/minheap
+github.com/sagernet/quic-go/internal/utils/ringbuffer
+github.com/sagernet/quic-go/internal/wire
+github.com/sagernet/quic-go/monotime
+github.com/sagernet/quic-go/qlog
+github.com/sagernet/quic-go/qlogwriter
+github.com/sagernet/quic-go/qlogwriter/jsontext
+github.com/sagernet/quic-go/quicvarint
+# github.com/sagernet/sing v0.9.7-0.20261221092956-36ef201ba833
+## explicit; go 1.25.0
+github.com/sagernet/sing/common
+github.com/sagernet/sing/common/abx
+github.com/sagernet/sing/common/abx/internal
+github.com/sagernet/sing/common/auth
+github.com/sagernet/sing/common/baderror
+github.com/sagernet/sing/common/batch
+github.com/sagernet/sing/common/binary
+github.com/sagernet/sing/common/buf
+github.com/sagernet/sing/common/bufio
+github.com/sagernet/sing/common/bufio/deadline
+github.com/sagernet/sing/common/byteformats
+github.com/sagernet/sing/common/cache
+github.com/sagernet/sing/common/canceler
+github.com/sagernet/sing/common/cleanup
+github.com/sagernet/sing/common/control
+github.com/sagernet/sing/common/debug
+github.com/sagernet/sing/common/domain
+github.com/sagernet/sing/common/exceptions
+github.com/sagernet/sing/common/format
+github.com/sagernet/sing/common/internal/winsock
+github.com/sagernet/sing/common/json
+github.com/sagernet/sing/common/json/badjson
+github.com/sagernet/sing/common/json/badoption
+github.com/sagernet/sing/common/json/badoption/internal/my_time
+github.com/sagernet/sing/common/json/internal/contextjson
+github.com/sagernet/sing/common/logger
+github.com/sagernet/sing/common/memory
+github.com/sagernet/sing/common/metadata
+github.com/sagernet/sing/common/network
+github.com/sagernet/sing/common/ntp
+github.com/sagernet/sing/common/observable
+github.com/sagernet/sing/common/pipe
+github.com/sagernet/sing/common/random
+github.com/sagernet/sing/common/ranges
+github.com/sagernet/sing/common/replay
+github.com/sagernet/sing/common/rw
+github.com/sagernet/sing/common/shell
+github.com/sagernet/sing/common/task
+github.com/sagernet/sing/common/tls
+github.com/sagernet/sing/common/udpnat
+github.com/sagernet/sing/common/udpnat2
+github.com/sagernet/sing/common/uot
+github.com/sagernet/sing/common/varbin
+github.com/sagernet/sing/common/windnsapi
+github.com/sagernet/sing/common/wininet
+github.com/sagernet/sing/common/winiphlpapi
+github.com/sagernet/sing/common/winpowrprof
+github.com/sagernet/sing/common/winwlanapi
+github.com/sagernet/sing/common/x/collections
+github.com/sagernet/sing/common/x/constraints
+github.com/sagernet/sing/common/x/linkedhashmap
+github.com/sagernet/sing/common/x/list
+github.com/sagernet/sing/contrab/freelru
+github.com/sagernet/sing/contrab/maphash
+github.com/sagernet/sing/protocol/socks
+github.com/sagernet/sing/protocol/socks/socks4
+github.com/sagernet/sing/protocol/socks/socks5
+github.com/sagernet/sing/service
+github.com/sagernet/sing/service/filemanager
+github.com/sagernet/sing/service/pause
+# github.com/sagernet/sing-anytls v0.0.0-20261130041010-3d7db6ab4eb1
+## explicit; go 1.24.0
+github.com/sagernet/sing-anytls
+# github.com/sagernet/sing-cloudflared v0.1.4-0.20261222102955-90d26f53df6a
+## explicit; go 1.25.0
+github.com/sagernet/sing-cloudflared
+github.com/sagernet/sing-cloudflared/internal/config
+github.com/sagernet/sing-cloudflared/internal/control
+github.com/sagernet/sing-cloudflared/internal/datagram
+github.com/sagernet/sing-cloudflared/internal/discovery
+github.com/sagernet/sing-cloudflared/internal/icmp
+github.com/sagernet/sing-cloudflared/internal/protocol
+github.com/sagernet/sing-cloudflared/internal/transport
+github.com/sagernet/sing-cloudflared/internal/tunnelrpc
+# github.com/sagernet/sing-ffi v0.1.0-beta.5
+## explicit; go 1.26.0
+github.com/sagernet/sing-ffi/cmd/sing-ffi
+github.com/sagernet/sing-ffi/internal/android
+github.com/sagernet/sing-ffi/internal/apple
+github.com/sagernet/sing-ffi/internal/bind
+github.com/sagernet/sing-ffi/internal/csharp
+github.com/sagernet/sing-ffi/internal/jvm
+github.com/sagernet/sing-ffi/internal/native
+github.com/sagernet/sing-ffi/internal/project
+# github.com/sagernet/sing-ikev2 v0.0.0-20261217042009-10b5bf01520b
+## explicit; go 1.26.11
+github.com/sagernet/sing-ikev2
+# github.com/sagernet/sing-mux v0.3.10-0.20261222102955-c9a25c75944c
+## explicit; go 1.25.0
+github.com/sagernet/sing-mux
+# github.com/sagernet/sing-openconnect v0.1.1-0.20261119021124-31db24231feb => ./.vendor-work/sing-openconnect
+## explicit; go 1.27.0
+github.com/sagernet/sing-openconnect
+# github.com/sagernet/sing-openvpn v0.1.1-0.20261217042010-ab47cee6201b
+## explicit; go 1.25.0
+github.com/sagernet/sing-openvpn
+github.com/sagernet/sing-openvpn/proto
+# github.com/sagernet/sing-quic v0.7.2-0.20261221041236-e658fbbcc04c
+## explicit; go 1.26.0
+github.com/sagernet/sing-quic
+github.com/sagernet/sing-quic/congestion_meta1
+github.com/sagernet/sing-quic/congestion_meta2
+github.com/sagernet/sing-quic/hysteria
+github.com/sagernet/sing-quic/hysteria/congestion
+github.com/sagernet/sing-quic/hysteria2
+github.com/sagernet/sing-quic/hysteria2/internal/protocol
+github.com/sagernet/sing-quic/hysteria2/internal/stun
+github.com/sagernet/sing-quic/hysteria2/realm
+github.com/sagernet/sing-quic/tuic
+# github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
+## explicit; go 1.18
+github.com/sagernet/sing-shadowsocks
+github.com/sagernet/sing-shadowsocks/shadowaead
+github.com/sagernet/sing-shadowsocks/shadowaead_2022
+# github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
+## explicit; go 1.18
+github.com/sagernet/sing-shadowsocks2
+github.com/sagernet/sing-shadowsocks2/cipher
+github.com/sagernet/sing-shadowsocks2/internal/legacykey
+github.com/sagernet/sing-shadowsocks2/internal/shadowio
+github.com/sagernet/sing-shadowsocks2/shadowaead
+github.com/sagernet/sing-shadowsocks2/shadowaead_2022
+github.com/sagernet/sing-shadowsocks2/shadowstream
+# github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db
+## explicit; go 1.24.0
+github.com/sagernet/sing-shadowtls
+# github.com/sagernet/sing-snell v0.0.0-20261222102955-6be4ed9421fb
+## explicit; go 1.25.0
+github.com/sagernet/sing-snell
+github.com/sagernet/sing-snell/internal/eof
+github.com/sagernet/sing-snell/internal/reuse
+github.com/sagernet/sing-snell/snellv4
+github.com/sagernet/sing-snell/snellv5
+github.com/sagernet/sing-snell/snellv6
+# github.com/sagernet/sing-sstp v0.0.0-20261221022145-6364445b0f84
+## explicit; go 1.26.11
+github.com/sagernet/sing-sstp
+github.com/sagernet/sing-sstp/internal/auth
+github.com/sagernet/sing-sstp/internal/ip
+github.com/sagernet/sing-sstp/internal/ppp
+github.com/sagernet/sing-sstp/internal/wire
+# github.com/sagernet/sing-tailscale v0.0.0-20261222081628-062206fc4668 => ./.vendor-work/tailscale
+## explicit; go 1.26.11
+github.com/sagernet/sing-tailscale
+github.com/sagernet/sing-tailscale/certificate
+github.com/sagernet/sing-tailscale/control
+github.com/sagernet/sing-tailscale/derp
+github.com/sagernet/sing-tailscale/internal/controlclient
+github.com/sagernet/sing-tailscale/internal/engine
+github.com/sagernet/sing-tailscale/internal/gateway
+github.com/sagernet/sing-tailscale/internal/identity
+github.com/sagernet/sing-tailscale/internal/peer
+github.com/sagernet/sing-tailscale/internal/policy
+github.com/sagernet/sing-tailscale/internal/portmap
+github.com/sagernet/sing-tailscale/internal/tailnetlock
+github.com/sagernet/sing-tailscale/internal/transport
+github.com/sagernet/sing-tailscale/internal/tsaddr
+github.com/sagernet/sing-tailscale/internal/tunnel
+github.com/sagernet/sing-tailscale/key
+github.com/sagernet/sing-tailscale/stun
+github.com/sagernet/sing-tailscale/tailcat
+github.com/sagernet/sing-tailscale/tailcat/identity
+github.com/sagernet/sing-tailscale/taildrop
+github.com/sagernet/sing-tailscale/tailssh
+# github.com/sagernet/sing-tun v0.9.7-0.20261222081548-f52e7506fe1f
+## explicit; go 1.25.0
+github.com/sagernet/sing-tun
+github.com/sagernet/sing-tun/gtcpip
+github.com/sagernet/sing-tun/gtcpip/checksum
+github.com/sagernet/sing-tun/gtcpip/header
+github.com/sagernet/sing-tun/gtcpip/seqnum
+github.com/sagernet/sing-tun/internal/afd
+github.com/sagernet/sing-tun/internal/fdbased_darwin
+github.com/sagernet/sing-tun/internal/rawfile_darwin
+github.com/sagernet/sing-tun/internal/stopfd_darwin
+github.com/sagernet/sing-tun/internal/tschecksum
+github.com/sagernet/sing-tun/internal/winfw
+github.com/sagernet/sing-tun/internal/winipcfg
+github.com/sagernet/sing-tun/internal/winsys
+github.com/sagernet/sing-tun/internal/wintun
+github.com/sagernet/sing-tun/internal/wintun/memmod
+github.com/sagernet/sing-tun/ping
+# github.com/sagernet/sing-usbip v0.0.0-20261221003954-546702904739
+## explicit; go 1.25.0
+github.com/sagernet/sing-usbip
+github.com/sagernet/sing-usbip/driverassets
+github.com/sagernet/sing-usbip/internal/usbipvhci
+github.com/sagernet/sing-usbip/internal/vboxusb
+github.com/sagernet/sing-usbip/internal/wincfgmgr32
+github.com/sagernet/sing-usbip/internal/winsetupapi
+# github.com/sagernet/sing-vmess v0.2.9-0.20261221041236-5114bdb3fcd9
+## explicit; go 1.20
+github.com/sagernet/sing-vmess
+github.com/sagernet/sing-vmess/packetaddr
+github.com/sagernet/sing-vmess/vless
+# github.com/sagernet/sing-wireguard v0.0.0-20261222081551-31c33b456d95
+## explicit; go 1.26.11
+github.com/sagernet/sing-wireguard
+github.com/sagernet/sing-wireguard/internal/cookie
+github.com/sagernet/sing-wireguard/internal/noise
+github.com/sagernet/sing-wireguard/internal/replay
+github.com/sagernet/sing-wireguard/internal/rio
+github.com/sagernet/sing-wireguard/udp
+# github.com/sagernet/smux v1.5.50-sing-box-mod.1
+## explicit; go 1.18
+github.com/sagernet/smux
+# github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854
+## explicit; go 1.15
+github.com/sagernet/ws
+github.com/sagernet/ws/wsutil
+# github.com/smallstep/pkcs7 v0.2.1
+## explicit; go 1.14
+github.com/smallstep/pkcs7
+github.com/smallstep/pkcs7/internal/legacy/x509
+# github.com/spf13/cobra v1.10.2
+## explicit; go 1.15
+github.com/spf13/cobra
+# github.com/spf13/pflag v1.0.10
+## explicit; go 1.12
+github.com/spf13/pflag
+# github.com/stretchr/testify v1.12.1
+## explicit; go 1.17
+github.com/stretchr/testify/assert
+github.com/stretchr/testify/assert/yaml
+github.com/stretchr/testify/internal/difflib
+github.com/stretchr/testify/internal/spew
+github.com/stretchr/testify/require
+# github.com/tailscale/go-winio v0.0.0-20231025203758-c4f33415bf55
+## explicit; go 1.17
+github.com/tailscale/go-winio
+github.com/tailscale/go-winio/internal/fs
+github.com/tailscale/go-winio/internal/socket
+github.com/tailscale/go-winio/internal/stringbuffer
+github.com/tailscale/go-winio/pkg/guid
+github.com/tailscale/go-winio/pkg/process
+# github.com/tjfoc/gmsm v1.4.1
+## explicit; go 1.14
+github.com/tjfoc/gmsm/sm4
+# github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701
+## explicit; go 1.21
+github.com/u-root/uio/rand
+github.com/u-root/uio/uio
+# github.com/vishvananda/netlink v1.3.1
+## explicit; go 1.12
+github.com/vishvananda/netlink
+github.com/vishvananda/netlink/nl
+# github.com/vishvananda/netns v0.0.5
+## explicit; go 1.17
+github.com/vishvananda/netns
+# github.com/wignerStan/infra/go v0.0.0-20261201011411-dba5ff937b7f => ./.vendor-work/infra
+## explicit; go 1.27.0
+github.com/wignerStan/infra/go/network/openconnect/h3c
+# github.com/x448/float16 v0.8.4
+## explicit; go 1.11
+github.com/x448/float16
+# github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
+## explicit; go 1.17
+github.com/youmark/pkcs8
+# github.com/zeebo/blake3 v0.2.4
+## explicit; go 1.18
+github.com/zeebo/blake3
+github.com/zeebo/blake3/internal/alg
+github.com/zeebo/blake3/internal/alg/compress
+github.com/zeebo/blake3/internal/alg/compress/compress_pure
+github.com/zeebo/blake3/internal/alg/compress/compress_sse41
+github.com/zeebo/blake3/internal/alg/hash
+github.com/zeebo/blake3/internal/alg/hash/hash_avx2
+github.com/zeebo/blake3/internal/alg/hash/hash_pure
+github.com/zeebo/blake3/internal/consts
+github.com/zeebo/blake3/internal/utils
+# go.uber.org/multierr v1.11.0
+## explicit; go 1.19
+go.uber.org/multierr
+# go.uber.org/zap v1.27.1
+## explicit; go 1.19
+go.uber.org/zap
+go.uber.org/zap/buffer
+go.uber.org/zap/internal
+go.uber.org/zap/internal/bufferpool
+go.uber.org/zap/internal/color
+go.uber.org/zap/internal/exit
+go.uber.org/zap/internal/pool
+go.uber.org/zap/internal/stacktrace
+go.uber.org/zap/zapcore
+# go.uber.org/zap/exp v0.3.0
+## explicit; go 1.19
+go.uber.org/zap/exp/zapslog
+# go.yaml.in/yaml/v3 v3.0.6
+## explicit; go 1.16
+go.yaml.in/yaml/v3
+# go4.org/netipx v0.0.0-20260823151212-3075585bcbeb
+## explicit; go 1.18
+go4.org/netipx
+# golang.org/x/crypto v0.59.0
+## explicit; go 1.26.0
+golang.org/x/crypto/acme
+golang.org/x/crypto/argon2
+golang.org/x/crypto/blake2b
+golang.org/x/crypto/blake2s
+golang.org/x/crypto/blowfish
+golang.org/x/crypto/cast5
+golang.org/x/crypto/chacha20
+golang.org/x/crypto/chacha20poly1305
+golang.org/x/crypto/cryptobyte
+golang.org/x/crypto/cryptobyte/asn1
+golang.org/x/crypto/curve25519
+golang.org/x/crypto/ed25519
+golang.org/x/crypto/hkdf
+golang.org/x/crypto/internal/alias
+golang.org/x/crypto/internal/poly1305
+golang.org/x/crypto/md4
+golang.org/x/crypto/nacl/secretbox
+golang.org/x/crypto/ocsp
+golang.org/x/crypto/pbkdf2
+golang.org/x/crypto/ripemd160
+golang.org/x/crypto/salsa20/salsa
+golang.org/x/crypto/scrypt
+golang.org/x/crypto/sha3
+golang.org/x/crypto/ssh
+golang.org/x/crypto/ssh/agent
+golang.org/x/crypto/ssh/internal/bcrypt_pbkdf
+# golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d
+## explicit; go 1.26.0
+golang.org/x/exp/constraints
+golang.org/x/exp/slices
+# golang.org/x/mod v0.43.0
+## explicit; go 1.26.0
+golang.org/x/mod/semver
+# golang.org/x/net v0.63.0
+## explicit; go 1.26.0
+golang.org/x/net/bpf
+golang.org/x/net/context
+golang.org/x/net/dns/dnsmessage
+golang.org/x/net/html
+golang.org/x/net/html/atom
+golang.org/x/net/html/charset
+golang.org/x/net/http/httpguts
+golang.org/x/net/http2
+golang.org/x/net/http2/hpack
+golang.org/x/net/idna
+golang.org/x/net/internal/httpcommon
+golang.org/x/net/internal/httpsfv
+golang.org/x/net/internal/iana
+golang.org/x/net/internal/socket
+golang.org/x/net/internal/socks
+golang.org/x/net/internal/timeseries
+golang.org/x/net/ipv4
+golang.org/x/net/ipv6
+golang.org/x/net/proxy
+golang.org/x/net/publicsuffix
+golang.org/x/net/route
+golang.org/x/net/trace
+# golang.org/x/oauth2 v0.38.0
+## explicit; go 1.26.0
+golang.org/x/oauth2
+golang.org/x/oauth2/internal
+# golang.org/x/sync v0.25.0
+## explicit; go 1.26.0
+golang.org/x/sync/errgroup
+golang.org/x/sync/semaphore
+golang.org/x/sync/singleflight
+# golang.org/x/sys v0.50.0
+## explicit; go 1.26.0
+golang.org/x/sys/cpu
+golang.org/x/sys/plan9
+golang.org/x/sys/unix
+golang.org/x/sys/windows
+golang.org/x/sys/windows/registry
+golang.org/x/sys/windows/svc
+golang.org/x/sys/windows/svc/eventlog
+golang.org/x/sys/windows/svc/mgr
+# golang.org/x/term v0.48.0
+## explicit; go 1.26.0
+golang.org/x/term
+# golang.org/x/text v0.44.0
+## explicit; go 1.26.0
+golang.org/x/text/encoding
+golang.org/x/text/encoding/charmap
+golang.org/x/text/encoding/htmlindex
+golang.org/x/text/encoding/ianaindex
+golang.org/x/text/encoding/internal
+golang.org/x/text/encoding/internal/identifier
+golang.org/x/text/encoding/japanese
+golang.org/x/text/encoding/korean
+golang.org/x/text/encoding/simplifiedchinese
+golang.org/x/text/encoding/traditionalchinese
+golang.org/x/text/encoding/unicode
+golang.org/x/text/internal/language
+golang.org/x/text/internal/language/compact
+golang.org/x/text/internal/tag
+golang.org/x/text/internal/utf8internal
+golang.org/x/text/language
+golang.org/x/text/runes
+golang.org/x/text/secure/bidirule
+golang.org/x/text/transform
+golang.org/x/text/unicode/bidi
+golang.org/x/text/unicode/norm
+# golang.org/x/time v0.16.0
+## explicit; go 1.26.0
+golang.org/x/time/rate
+# golang.org/x/tools v0.53.0
+## explicit; go 1.26.0
+golang.org/x/tools/go/ast/edge
+golang.org/x/tools/go/ast/inspector
+golang.org/x/tools/go/gcexportdata
+golang.org/x/tools/go/packages
+golang.org/x/tools/go/types/objectpath
+golang.org/x/tools/internal/event
+golang.org/x/tools/internal/event/core
+golang.org/x/tools/internal/event/keys
+golang.org/x/tools/internal/event/label
+golang.org/x/tools/internal/gcimporter
+golang.org/x/tools/internal/gocommand
+golang.org/x/tools/internal/moremaps
+golang.org/x/tools/internal/packagesinternal
+golang.org/x/tools/internal/pkgbits
+golang.org/x/tools/internal/stdlib
+golang.org/x/tools/internal/typesinternal
+golang.org/x/tools/internal/versions
+# golang.zx2c4.com/wireguard/wgctrl v0.0.0-20241231184526-a9ab2273dd10
+## explicit; go 1.20
+golang.zx2c4.com/wireguard/wgctrl/wgtypes
+# golang.zx2c4.com/wireguard/windows v1.0.1
+## explicit; go 1.25.0
+golang.zx2c4.com/wireguard/windows/tunnel/winipcfg
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20260817212433-ac3dfec99bb1
+## explicit; go 1.25.0
+google.golang.org/genproto/googleapis/rpc/status
+# google.golang.org/grpc v1.85.0
+## explicit; go 1.26.0
+google.golang.org/grpc
+google.golang.org/grpc/attributes
+google.golang.org/grpc/backoff
+google.golang.org/grpc/balancer
+google.golang.org/grpc/balancer/base
+google.golang.org/grpc/balancer/endpointsharding
+google.golang.org/grpc/balancer/grpclb/state
+google.golang.org/grpc/balancer/pickfirst
+google.golang.org/grpc/balancer/pickfirst/internal
+google.golang.org/grpc/balancer/roundrobin
+google.golang.org/grpc/binarylog/grpc_binarylog_v1
+google.golang.org/grpc/channelz
+google.golang.org/grpc/codes
+google.golang.org/grpc/connectivity
+google.golang.org/grpc/credentials
+google.golang.org/grpc/credentials/insecure
+google.golang.org/grpc/encoding
+google.golang.org/grpc/encoding/internal
+google.golang.org/grpc/encoding/proto
+google.golang.org/grpc/experimental/balancer/weight
+google.golang.org/grpc/experimental/stats
+google.golang.org/grpc/grpclog
+google.golang.org/grpc/grpclog/internal
+google.golang.org/grpc/health
+google.golang.org/grpc/health/grpc_health_v1
+google.golang.org/grpc/internal
+google.golang.org/grpc/internal/backoff
+google.golang.org/grpc/internal/balancer/gracefulswitch
+google.golang.org/grpc/internal/balancerload
+google.golang.org/grpc/internal/binarylog
+google.golang.org/grpc/internal/buffer
+google.golang.org/grpc/internal/channelz
+google.golang.org/grpc/internal/credentials
+google.golang.org/grpc/internal/envconfig
+google.golang.org/grpc/internal/grpclog
+google.golang.org/grpc/internal/grpcsync
+google.golang.org/grpc/internal/grpcutil
+google.golang.org/grpc/internal/idle
+google.golang.org/grpc/internal/mem
+google.golang.org/grpc/internal/metadata
+google.golang.org/grpc/internal/pretty
+google.golang.org/grpc/internal/proxyattributes
+google.golang.org/grpc/internal/resolver
+google.golang.org/grpc/internal/resolver/delegatingresolver
+google.golang.org/grpc/internal/resolver/dns
+google.golang.org/grpc/internal/resolver/dns/internal
+google.golang.org/grpc/internal/resolver/passthrough
+google.golang.org/grpc/internal/resolver/unix
+google.golang.org/grpc/internal/serviceconfig
+google.golang.org/grpc/internal/stats
+google.golang.org/grpc/internal/status
+google.golang.org/grpc/internal/syscall
+google.golang.org/grpc/internal/transport
+google.golang.org/grpc/internal/transport/internal
+google.golang.org/grpc/internal/transport/networktype
+google.golang.org/grpc/internal/transport/readyreader
+google.golang.org/grpc/keepalive
+google.golang.org/grpc/mem
+google.golang.org/grpc/metadata
+google.golang.org/grpc/peer
+google.golang.org/grpc/reflection
+google.golang.org/grpc/reflection/grpc_reflection_v1
+google.golang.org/grpc/reflection/grpc_reflection_v1alpha
+google.golang.org/grpc/reflection/internal
+google.golang.org/grpc/resolver
+google.golang.org/grpc/resolver/dns
+google.golang.org/grpc/serviceconfig
+google.golang.org/grpc/stats
+google.golang.org/grpc/status
+google.golang.org/grpc/tap
+# google.golang.org/protobuf v1.36.12
+## explicit; go 1.23
+google.golang.org/protobuf/encoding/protojson
+google.golang.org/protobuf/encoding/prototext
+google.golang.org/protobuf/encoding/protowire
+google.golang.org/protobuf/internal/descfmt
+google.golang.org/protobuf/internal/descopts
+google.golang.org/protobuf/internal/detrand
+google.golang.org/protobuf/internal/editiondefaults
+google.golang.org/protobuf/internal/editionssupport
+google.golang.org/protobuf/internal/encoding/defval
+google.golang.org/protobuf/internal/encoding/json
+google.golang.org/protobuf/internal/encoding/messageset
+google.golang.org/protobuf/internal/encoding/tag
+google.golang.org/protobuf/internal/encoding/text
+google.golang.org/protobuf/internal/errors
+google.golang.org/protobuf/internal/filedesc
+google.golang.org/protobuf/internal/filetype
+google.golang.org/protobuf/internal/flags
+google.golang.org/protobuf/internal/genid
+google.golang.org/protobuf/internal/impl
+google.golang.org/protobuf/internal/order
+google.golang.org/protobuf/internal/pragma
+google.golang.org/protobuf/internal/protolazy
+google.golang.org/protobuf/internal/set
+google.golang.org/protobuf/internal/strs
+google.golang.org/protobuf/internal/version
+google.golang.org/protobuf/proto
+google.golang.org/protobuf/protoadapt
+google.golang.org/protobuf/reflect/protodesc
+google.golang.org/protobuf/reflect/protoreflect
+google.golang.org/protobuf/reflect/protoregistry
+google.golang.org/protobuf/runtime/protoiface
+google.golang.org/protobuf/runtime/protoimpl
+google.golang.org/protobuf/types/descriptorpb
+google.golang.org/protobuf/types/gofeaturespb
+google.golang.org/protobuf/types/known/anypb
+google.golang.org/protobuf/types/known/durationpb
+google.golang.org/protobuf/types/known/emptypb
+google.golang.org/protobuf/types/known/timestamppb
+google.golang.org/protobuf/types/known/wrapperspb
+# howett.net/plist v1.0.1
+## explicit; go 1.12
+howett.net/plist
+# lukechampine.com/blake3 v1.3.0
+## explicit; go 1.17
+lukechampine.com/blake3
+lukechampine.com/blake3/bao
+lukechampine.com/blake3/guts
+# zombiezen.com/go/capnproto2 v2.18.2+incompatible
+## explicit
+zombiezen.com/go/capnproto2
+zombiezen.com/go/capnproto2/encoding/text
+zombiezen.com/go/capnproto2/internal/fulfiller
+zombiezen.com/go/capnproto2/internal/nodemap
+zombiezen.com/go/capnproto2/internal/packed
+zombiezen.com/go/capnproto2/internal/queue
+zombiezen.com/go/capnproto2/internal/schema
+zombiezen.com/go/capnproto2/internal/strquote
+zombiezen.com/go/capnproto2/pogs
+zombiezen.com/go/capnproto2/rpc
+zombiezen.com/go/capnproto2/rpc/internal/refcount
+zombiezen.com/go/capnproto2/schemas
+zombiezen.com/go/capnproto2/server
+zombiezen.com/go/capnproto2/std/capnp/rpc
+# github.com/daeuniverse/dae/ebpfinbound => ./.vendor-work/dae/ebpfinbound
+# github.com/sagernet/sing-tailscale => ./.vendor-work/tailscale
+# github.com/sagernet/sing-openconnect => ./.vendor-work/sing-openconnect
+# github.com/wignerStan/infra/go => ./.vendor-work/infra
