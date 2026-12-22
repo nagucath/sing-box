@@ -49,13 +49,7 @@ func (e *Endpoint) VPNStatus() adapter.VPNStatus {
 			if cacheFile != nil {
 				cacheID = cacheFile.CacheID()
 			}
-			challenge.Browser = &adapter.VPNBrowserRequest{
-				URL:      browser.URL,
-				CacheID:  cacheID,
-				Callback: (*adapter.VPNBrowserCallback)(browser.Callback),
-				Cookies:  (*adapter.VPNBrowserCookies)(browser.Cookies),
-				Headers:  (*adapter.VPNBrowserHeaders)(browser.Headers),
-			}
+			challenge.Browser = browserRequest(browser, cacheID)
 		}
 		status.AuthChallenge = challenge
 	}
@@ -64,6 +58,25 @@ func (e *Endpoint) VPNStatus() adapter.VPNStatus {
 		status.TunnelInfo = &state.tunnelInfo
 	}
 	return status
+}
+
+// The H3C provider uses the flat challenge format. Its header mode
+// accepts any requested header, not a fixed set of required headers.
+func browserRequest(browser *openconnect.BrowserRequest, cacheID string) *adapter.VPNBrowserRequest {
+	request := &adapter.VPNBrowserRequest{URL: browser.URL, CacheID: cacheID}
+	switch {
+	case len(browser.CallbackURLPrefixes) > 0:
+		request.Callback = &adapter.VPNBrowserCallback{Prefixes: browser.CallbackURLPrefixes}
+	case len(browser.CookieNames) > 0:
+		request.Cookies = &adapter.VPNBrowserCookies{
+			FinalURL:   browser.FinalURL,
+			Names:      browser.CookieNames,
+			EarlyNames: browser.EarlyCookieNames,
+		}
+	case len(browser.HeaderNames) > 0:
+		request.Headers = &adapter.VPNBrowserHeaders{Alternatives: browser.HeaderNames}
+	}
+	return request
 }
 
 func (e *Endpoint) StatusUpdated() <-chan struct{} {

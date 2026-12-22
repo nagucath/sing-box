@@ -54,5 +54,5 @@ jobs:
         run: |
           set -euo pipefail
           tags="with_dae,$(cat release/DEFAULT_BUILD_TAGS_OTHERS)"
-          go test -mod=vendor -tags "$tags" -count=1 ./protocol/dae ./protocol/tailscale ./protocol/tun ./route/... ./common/dialer ./protocol/openconnect
+          go test -mod=vendor -ldflags "$(cat release/LDFLAGS)" -tags "$tags" -count=1 ./protocol/dae ./protocol/tailscale ./protocol/tun ./route/... ./common/dialer ./protocol/openconnect
           CGO_ENABLED=0 go build -mod=vendor -tags "$tags" -ldflags "$(cat release/LDFLAGS)" -o "$RUNNER_TEMP/sing-box" ./cmd/sing-box

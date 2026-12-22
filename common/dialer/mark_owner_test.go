@@ -49,7 +49,7 @@ func TestDeclaredOutputMarkRejectsDetourMark(t *testing.T) {
 	_, err := dialer.NewWithOptions(dialer.Options{
 		Context: ctx,
 		Options: option.DialerOptions{
-			Detour:                "direct",
+			Detour:                option.OutboundReference{Tag: "direct"},
 			AbstractDialerOptions: option.AbstractDialerOptions{RoutingMark: 0x100},
 		},
 	})
