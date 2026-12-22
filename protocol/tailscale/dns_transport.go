@@ -67,7 +67,7 @@ func (t *DNSTransport) Start(stage adapter.StartStage, scope *adapter.Scope) err
 	if !loaded {
 		return E.New("endpoint not found: ", t.endpointTag)
 	}
-	endpoint, isTailscale := rawEndpoint.(*Endpoint)
+	endpoint, isTailscale := endpointCoreOf(rawEndpoint)
 	if !isTailscale {
 		return E.New("endpoint is not Tailscale: ", t.endpointTag)
 	}

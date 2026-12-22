@@ -36,7 +36,7 @@ func (t *Endpoint) isStackFlow(network uint8, source netip.AddrPort, destination
 	return t.client.LocalService(flowNetwork(network), source, destination) != tailscale.LocalServiceNone
 }
 
-func (t *Endpoint) PreMatchFlow(network string, destination netip.Addr) adapter.PreMatchAction {
+func (t *userspaceEndpoint) PreMatchFlow(network string, destination netip.Addr) adapter.PreMatchAction {
 	return adapter.PreMatchFlow
 }
 
@@ -48,19 +48,19 @@ func (t *Endpoint) PortMTU() uint32 {
 	return t.device.PortMTU()
 }
 
-func (t *Endpoint) UpstreamPort() any {
+func (t *userspaceEndpoint) UpstreamPort() any {
 	return t.device
 }
 
-func (t *Endpoint) AttachReturn(returnPath tun.Return) error {
+func (t *userspaceEndpoint) AttachReturn(returnPath tun.Return) error {
 	return t.device.AttachReturn(returnPath)
 }
 
-func (t *Endpoint) DetachReturn(returnPath tun.Return) error {
+func (t *userspaceEndpoint) DetachReturn(returnPath tun.Return) error {
 	return t.device.DetachReturn(returnPath)
 }
 
-func (t *Endpoint) WritePackets(packets [][]byte) error {
+func (t *userspaceEndpoint) WritePackets(packets [][]byte) error {
 	if !t.started.Load() {
 		return tailscale.ErrNotReady
 	}

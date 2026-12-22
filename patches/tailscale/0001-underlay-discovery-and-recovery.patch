@@ -1,0 +1,141 @@
+diff --git a/internal/transport/network.go b/internal/transport/network.go
+index 2d32216..3caf886 100644
+--- a/internal/transport/network.go
++++ b/internal/transport/network.go
+@@ -71,7 +71,13 @@ func localAddresses(finder C.InterfaceFinder) iter.Seq2[*C.Interface, netip.Pref
+ 			}
+ 			for _, prefix := range iface.Addresses {
+ 				ip := prefix.Addr()
+-				if !ip.IsGlobalUnicast() || tsaddr.IPv4.Contains(ip) || tsaddr.IPv6.Contains(ip) {
++				// Wi-Fi and Ethernet may share RFC 6598 space with a tailnet.
++				// Never advertise a tunnel or a tailnet ULA as a physical peer.
++				if !ip.IsGlobalUnicast() || tsaddr.IPv6.Contains(ip) {
++					continue
++				}
++				if tsaddr.IPv4.Contains(ip.Unmap()) && (iface.Flags&net.FlagBroadcast == 0 ||
++					iface.Flags&net.FlagPointToPoint != 0 || strings.HasPrefix(iface.Name, "tailscale")) {
+ 					continue
+ 				}
+ 				if !yield(iface, prefix) {
+diff --git a/internal/transport/paths.go b/internal/transport/paths.go
+index b3ae671..255070a 100644
+--- a/internal/transport/paths.go
++++ b/internal/transport/paths.go
+@@ -5,6 +5,7 @@ import (
+ 	"crypto/rand"
+ 	"maps"
+ 	"net/netip"
++	"os"
+ 	"slices"
+ 	"strings"
+ 	"sync"
+@@ -46,6 +47,16 @@ type route struct {
+ 	latency   time.Duration
+ }
+ 
++// Weight only the peer selection decision. Ping results remain measured RTTs.
++var ipv4PathPenalty, _ = time.ParseDuration(os.Getenv("TS_DISCO_PONG_IPV4_DELAY"))
++
++func (r route) cost(penalty time.Duration) time.Duration {
++	if penalty > 0 && r.address.Addr().Is4() {
++		return r.latency + penalty
++	}
++	return r.latency
++}
++
+ func (r route) fresh(now time.Time) bool {
+ 	return r.address.IsValid() && now.Sub(r.confirmed) < pathLifetime
+ }
+@@ -241,7 +252,7 @@ func (p *Peer) confirm(candidate route) {
+ 			if candidate.vni != 0 {
+ 				return
+ 			}
+-		} else if candidate.latency >= best.latency {
++		} else if candidate.cost(ipv4PathPenalty) >= best.cost(ipv4PathPenalty) {
+ 			return
+ 		}
+ 	}
+diff --git a/internal/transport/underlay_test.go b/internal/transport/underlay_test.go
+new file mode 100644
+index 0000000..91b259d
+--- /dev/null
++++ b/internal/transport/underlay_test.go
+@@ -0,0 +1,49 @@
++package transport
++
++import (
++	"net"
++	"net/netip"
++	"testing"
++	"time"
++
++	C "github.com/sagernet/sing/common/control"
++)
++
++type underlayFinder struct {
++	C.InterfaceFinder
++	links []C.Interface
++}
++
++func (f *underlayFinder) Interfaces() []C.Interface { return f.links }
++
++func TestCGNATUnderlayDiscovery(t *testing.T) {
++	physical := net.FlagUp | net.FlagBroadcast
++	link := func(name string, flags net.Flags, cidr string) C.Interface {
++		return C.Interface{Name: name, Flags: flags, Addresses: []netip.Prefix{netip.MustParsePrefix(cidr)}}
++	}
++	f := &underlayFinder{links: []C.Interface{
++		link("en0", physical, "100.65.10.7/16"),
++		link("utun101", net.FlagUp|net.FlagPointToPoint, "100.65.10.8/32"),
++		link("tailscale0", physical, "100.65.10.9/32"),
++		link("bridge0", physical, "fd7a:115c:a1e0::1/128"),
++		link("en1", net.FlagBroadcast, "100.65.10.10/16"),
++		link("unknown", net.FlagUp, "100.65.10.11/32"),
++	}}
++	for _, address := range []string{"100.65.10.7/16", "100.64.11.8/24"} {
++		prefix := netip.MustParsePrefix(address)
++		f.links[0].Addresses[0] = prefix
++		got := readLocalNetwork(f).addresses
++		if len(got) != 1 || got[0] != prefix.Addr() {
++			t.Fatalf("unexpected underlay candidates %v", got)
++		}
++	}
++}
++
++func TestPreferIPv6WithoutChangingPong(t *testing.T) {
++	v4 := route{path: path{address: netip.MustParseAddrPort("100.64.1.2:41641")}, latency: time.Millisecond}
++	v6 := route{path: path{address: netip.MustParseAddrPort("[2001:db8::1]:41641")}, latency: 15 * time.Millisecond}
++	const penalty = 300 * time.Millisecond
++	if v4.cost(0) >= v6.cost(0) || v4.cost(penalty) <= v6.cost(penalty) || v4.latency != time.Millisecond {
++		t.Fatal("wrong peer selection or reported latency")
++	}
++}
+diff --git a/node.go b/node.go
+index 167409f..4e39980 100644
+--- a/node.go
++++ b/node.go
+@@ -55,6 +55,7 @@ func (n *node) run(c *Client) {
+ 	if n.state == StateStarting {
+ 		n.control.Login(false)
+ 	}
++	var retryRebind <-chan time.Time
+ 	for {
+ 		select {
+ 		case <-n.ctx.Done():
+@@ -76,9 +77,16 @@ func (n *node) run(c *Client) {
+ 			} else if n.state == StateStopped {
+ 				n.login(false)
+ 			}
++		case <-retryRebind:
++			retryRebind = nil
++			c.Rebind()
+ 		case <-c.rebind:
++			retryRebind = nil
+ 			if n.state == StateRunning {
+ 				if err := n.rebind(); err != nil {
++					// The old UDP sockets have already closed. A transient address
++					// loss must not depend on a second interface notification.
++					retryRebind = time.After(5 * time.Second)
+ 					n.runtime.Logger.Warn(E.Cause(err, "rebind tunnel"))
+ 				} else {
+ 					n.runtime.Logger.Debug("rebound tunnel to updated network")

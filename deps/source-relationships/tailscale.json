@@ -1,0 +1,13 @@
+{
+  "kind": "patched_third_party",
+  "materialization": "vendor/github.com/sagernet/sing-tailscale",
+  "name": "tailscale",
+  "public_api": "github.com/sagernet/sing-tailscale",
+  "schema_version": "sing-box-patched-source/v1",
+  "series": "patches/tailscale/series",
+  "source": {
+    "commit": "062206fc4668902ae35a30cce2528d5ff2ed0e56",
+    "path": "third_party/tailscale",
+    "url": "https://github.com/SagerNet/sing-tailscale.git"
+  }
+}

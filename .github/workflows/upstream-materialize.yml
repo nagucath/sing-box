@@ -1,0 +1,58 @@
+name: Generate rebased vendor
+on:
+  workflow_dispatch:
+  push:
+    branches: [network/fix/upstream-20261222]
+    paths-ignore: ['vendor/**', 'deps/vendor-lock.json', 'go.sum', 'go.mod']
+permissions:
+  contents: read
+concurrency:
+  group: upstream-materialize-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Materialize authoritative sources
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 third_party/dae third_party/tailscale
+          python3 tools/vendor/materialize.py --keep-work
+          git add -f vendor go.mod go.sum deps/vendor-lock.json
+          mkdir -p "$RUNNER_TEMP/projection"
+          output="$RUNNER_TEMP/projection"
+          git write-tree --prefix=vendor/ > "$output/vendor.tree"
+          git pack-objects --stdout --revs < "$output/vendor.tree" > "$output/vendor.pack"
+          cp go.mod go.sum deps/vendor-lock.json "$output"
+          gofmt -w protocol/tun/inbound.go protocol/openconnect/client.go protocol/tailscale/{dataplane_mode,dataplane_mode_test,system_routes_darwin_test,endpoint}.go
+          git diff --binary -- protocol > "$output/format.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendor-${{ github.sha }}
+          path: ${{ runner.temp }}/projection/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Verify embedded discovery, H3C, DAE and TUN
+        run: |
+          set -euo pipefail
+          (cd .vendor-work/tailscale && go test -mod=mod -count=1 -run 'TestCGNATUnderlayDiscovery|TestPreferIPv6WithoutChangingPong' -v ./internal/transport)
+          python3 tools/vendor/verify.py --require-source
+          python3 -m unittest discover -s tools/vendor -v
+          python3 patches/sing-openconnect/run.py test
+      - name: Check the Linux product
+        run: |
+          set -euo pipefail
+          tags="with_dae,$(cat release/DEFAULT_BUILD_TAGS_OTHERS)"
+          go test -mod=vendor -tags "$tags" -count=1 ./protocol/dae ./protocol/tailscale ./protocol/tun ./route/... ./common/dialer ./protocol/openconnect
+          CGO_ENABLED=0 go build -mod=vendor -tags "$tags" -ldflags "$(cat release/LDFLAGS)" -o "$RUNNER_TEMP/sing-box" ./cmd/sing-box

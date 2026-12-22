@@ -56,7 +56,7 @@ func (p *CertificateProvider) Start(stage adapter.StartStage, scope *adapter.Sco
 	if !loaded {
 		return E.New("endpoint not found: ", p.endpointTag)
 	}
-	endpoint, isTailscale := rawEndpoint.(*Endpoint)
+	endpoint, isTailscale := endpointCoreOf(rawEndpoint)
 	if !isTailscale {
 		return E.New("endpoint is not Tailscale: ", p.endpointTag)
 	}

@@ -51,7 +51,7 @@ var (
 	_ adapter.OutboundWithMultiplex       = (*Endpoint)(nil)
 	_ adapter.OnDemandEndpoint            = (*Endpoint)(nil)
 	_ dialer.PacketDialerWithDestination  = (*Endpoint)(nil)
-	_ tun.Port                            = (*Endpoint)(nil)
+	_ tun.Port                            = (*userspaceEndpoint)(nil)
 )
 
 func RegisterEndpoint(registry *endpoint.Registry) {
@@ -240,7 +240,10 @@ func NewEndpoint(ctx context.Context, router adapter.Router, logger log.ContextL
 		InterfaceRoute:      true,
 		Configuration:       device.Configuration{MTU: mtu},
 	}
-	return tailscaleEndpoint, nil
+	if options.SystemInterface {
+		return tailscaleEndpoint, nil
+	}
+	return &userspaceEndpoint{Endpoint: tailscaleEndpoint}, nil
 }
 
 func (t *Endpoint) References() ([]string, []string) {

@@ -1,8 +1,10 @@
 module github.com/sagernet/sing-box
 
-go 1.26.11
+go 1.27.0
 
 require (
+	github.com/daeuniverse/dae/ebpfinbound v0.0.0-20260907212147-03db16e3d761
+	github.com/wignerStan/infra/go v0.0.0-20261201011411-dba5ff937b7f // indirect
 	filippo.io/age v1.3.1
 	github.com/caddyserver/certmagic v0.25.3-0.20260421143802-60d9d8b415d6
 	github.com/caddyserver/zerossl v0.1.5
@@ -44,7 +46,7 @@ require (
 	github.com/sagernet/sing-cloudflared v0.1.4-0.20261222102955-90d26f53df6a
 	github.com/sagernet/sing-ikev2 v0.0.0-20261217042009-10b5bf01520b
 	github.com/sagernet/sing-mux v0.3.10-0.20261222102955-c9a25c75944c
-	github.com/sagernet/sing-openconnect v0.1.1-0.20261220134724-1a09e4663452
+	github.com/sagernet/sing-openconnect v0.1.1-0.20261119021124-31db24231feb
 	github.com/sagernet/sing-openvpn v0.1.1-0.20261217042010-ab47cee6201b
 	github.com/sagernet/sing-quic v0.7.2-0.20261221041236-e658fbbcc04c
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
@@ -180,3 +182,11 @@ require (
 )
 
 tool github.com/sagernet/sing-ffi/cmd/sing-ffi
+
+replace github.com/daeuniverse/dae/ebpfinbound => ./.vendor-work/dae/ebpfinbound
+
+replace github.com/sagernet/sing-tailscale => ./.vendor-work/tailscale
+
+replace github.com/sagernet/sing-openconnect => ./.vendor-work/sing-openconnect
+
+replace github.com/wignerStan/infra/go => ./.vendor-work/infra
