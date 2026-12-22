@@ -1,0 +1,71 @@
+name: Verify macOS TUN and reproduce Apple Silicon build
+on:
+  push:
+    branches: [ci/macos-check-4802c91]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: 4802c91f6d3af9b07d0a3fcd9e0962e09892a21a
+  GOTOOLCHAIN: local
+  GOPROXY: 'off'
+  GOSUMDB: 'off'
+  PRODUCT_TAGS: with_dae,with_gvisor,with_openconnect,with_quic,with_wireguard,with_utls,with_clash_api,with_tailscale
+jobs:
+  darwin:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Verify pinned source and vendored dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 tools/vendor/verify.py
+      - name: Run macOS tests with race detection and vet
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          export MACSDK="$SDKROOT"
+          packages='./common/dialer ./common/tls ./protocol/openconnect ./transport/openconnect ./protocol/tailscale ./protocol/tun ./route/...'
+          go test -v -mod=vendor -ldflags "$(cat release/LDFLAGS)" -race -tags "$PRODUCT_TAGS" -count=1 $packages
+          go vet -mod=vendor -tags "$PRODUCT_TAGS" $packages
+      - name: Compile Apple Silicon tests and reproduce the deployed executable
+        if: runner.os == 'Linux'
+        env:
+          GOOS: darwin
+          GOARCH: arm64
+          CGO_ENABLED: 0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tests" "$RUNNER_TEMP/product"
+          go test -mod=vendor -c -o "$RUNNER_TEMP/tests/" -tags "$PRODUCT_TAGS" ./protocol/tailscale ./protocol/tun ./protocol/openconnect ./common/dialer
+          version="1.15.0-dev.20261222-nagucath.1"
+          go build -mod=vendor -trimpath -buildvcs=false -tags "$PRODUCT_TAGS" -ldflags " -s -w -X github.com/sagernet/sing-box/constant.Version=$version" -o "$RUNNER_TEMP/product/sing-box" ./cmd/sing-box
+          cp deps/vendor-lock.json "$RUNNER_TEMP/product/VENDOR_LOCK.json"
+          cd "$RUNNER_TEMP/product"
+          file sing-box | grep arm64
+          echo "87e411f1f94f4afba1a626da6f36b91d4cbd8427a230698615f257d3db33b64d  sing-box" | sha256sum -c -
+          echo "$SOURCE" > SOURCE_COMMIT
+          sha256sum sing-box SOURCE_COMMIT VENDOR_LOCK.json > SHA256SUMS
+          tar -czf "$RUNNER_TEMP/sing-box-v$version-darwin-arm64.tar.gz" sing-box SOURCE_COMMIT VENDOR_LOCK.json SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: sing-box-darwin-arm64-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/sing-box-v1.15.0-dev.20261222-nagucath.1-darwin-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 5
